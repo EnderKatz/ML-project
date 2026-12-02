@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<!-- 🎓 NA UČENIE: page.html je šablóna stránky apky Dream Match. Má tri časti:
+     1) blok style (v hlavičke) = CSS – vzhľad (farby, písmo, rozloženie),
+     2) HTML značky v tele stránky (body) = obsah stránky (nadpis, tlačidlá, tabuľky),
+     3) blok script (na konci) = JavaScript – správanie (výpočty, kreslenie dráhy, reakcie na kliknutia).
+     build_model.py do skriptu vloží model.json a logic.js a výsledok uloží ako index.html – jeden súbor, ktorý stačí
+     otvoriť v prehliadači. Štatistika (model, Sinkhorn, simulácia) je v logic.js; tu je hlavne používateľské rozhranie. -->
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umamusume Dream Match</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+JP:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday/game: a race day you set up yourself, lively but legible
+   IDEA a JRA race card (出馬表) plus the turf course itself, saddle cloths in the real 8 bracket colours
+   PICTURE the course: one lane per horse on striped turf, furlong posts, finish post; horses run in it
+   COLOUR turf green ground band, white rails, JRA bracket colours as identity, red finish accent
+   TYPE Barlow Condensed (race-card numerals, names) + Noto Sans text
+   LAYOUT title + race settings across the top, course full width beneath, then card table | horse picker; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f1,#0d1510);--panel:light-dark(#ffffff,#16211a);--ink:light-dark(#14201a,#e9efe9);--mute:light-dark(#5a6a60,#9bab9f);--line:light-dark(#dbe3dc,#2a3a30);--turf:#2f7a43;--turf2:#2a6e3c;--turfd:#1d5530;--dirt:#9a6b3f;--dirt2:#8c5f36;--red:#d7263d;--gold:#c99700}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--turfd);color:#fff;padding-bottom:0}
+.head{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+h1{font:800 clamp(34px,5vw,50px)/1.02 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0}
+h1 small{display:block;font:600 17px/1.3 "Noto Sans",sans-serif;opacity:.85;margin-top:6px;letter-spacing:0}
+.race{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.race label{display:grid;gap:4px;font-size:13px;font-weight:600;opacity:.95}
+select,input[type=search]{font:16px "Noto Sans",sans-serif;padding:9px 10px;border-radius:8px;border:1px solid #ffffff55;background:#ffffff18;color:#fff;min-height:44px}
+select option{color:#111}
+.seg{display:flex;border:1px solid #ffffff55;border-radius:8px;overflow:hidden;min-height:44px}
+.seg button{background:none;border:0;color:#fff;font:600 15px "Noto Sans",sans-serif;padding:0 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--turfd)}
+input[type=range]{accent-color:#fff;width:170px;height:44px}
+.dist{font:700 20px "Barlow Condensed",sans-serif;white-space:nowrap;margin-left:4px}
+.course{margin-top:18px;border-radius:12px 12px 0 0;overflow:hidden;background:var(--turf)}
+.fig{position:relative}
+.fig svg{display:block;width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0 4px}
+.btn{font:700 17px "Barlow Condensed",sans-serif;letter-spacing:.02em;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff;font-size:20px;padding:0 26px}
+.btn:hover{filter:brightness(1.06)}.btn:focus-visible,.seg button:focus-visible,select:focus-visible,.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn:disabled{opacity:.5;cursor:default}
+.call{flex:1 1 260px;font-weight:600;min-height:44px;padding-top:9px}
+.call b{color:var(--red)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font:800 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600;text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:pointer}tbody tr:hover{background:color-mix(in srgb,var(--turf) 8%,transparent)}
+tr.sel{background:color-mix(in srgb,var(--turf) 14%,transparent)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cloth{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:5px;font:800 17px "Barlow Condensed",sans-serif;border:1px solid #0003}
+.nm{font:700 18px/1.1 "Barlow Condensed",sans-serif}.jp{font:500 12px "Noto Sans JP",sans-serif;color:var(--mute)}
+.apt.est{background:transparent!important;border:2px dashed var(--mute);color:var(--ink)}
+.warn{background:color-mix(in srgb,var(--gold) 18%,var(--panel));border:1px solid var(--gold);border-radius:8px;padding:8px 12px;font-size:14px;margin:0 0 10px}
+.bets td{vertical-align:top}.bets .rule{color:var(--mute);font-size:13px}.sel2{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.apt{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:4px;font:800 14px "Barlow Condensed",sans-serif;color:#fff}
+.meter{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line);min-width:64px;margin-top:3px}
+.meter i{display:block;height:100%}
+.x{background:none;border:0;color:var(--mute);font-size:20px;cursor:pointer;width:36px;height:36px;border-radius:6px}
+.x:hover{background:var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:520px;overflow:auto;padding:2px}
+.chip{font:600 14px "Noto Sans",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--turfd);color:#fff;border-color:var(--turfd)}
+.chip:disabled{opacity:.4;cursor:default}
+#q{width:100%;margin-bottom:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.stat{display:grid;grid-template-columns:76px minmax(0,1fr) 30px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.stat .t{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.stat .t i{display:block;height:100%;background:var(--turf)}
+.grade{font:800 20px "Barlow Condensed",sans-serif;text-align:center}
+.apts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:14px}
+.apts div{display:flex;align-items:center;gap:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px;margin-top:10px}
+.facts div{background:var(--bg);border-radius:8px;padding:8px}.facts b{display:block;font:800 24px "Barlow Condensed",sans-serif}
+.facts span{font-size:13px;color:var(--mute)}
+.podium{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.podium div{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:center}
+.podium .pl{font:800 28px "Barlow Condensed",sans-serif;color:var(--red);width:26px}
+.note{font-size:14px;color:var(--mute);max-width:80ch}
+.note p{margin:.4em 0}
+svg text{font-family:"Barlow Condensed",sans-serif}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.chips{max-height:none}}
+@media(max-width:600px){.card{grid-template-columns:minmax(0,1fr)}#rows .jp{display:none}#rows .nm{white-space:normal!important;font-size:16px}.meter{min-width:40px}.hide-s{display:none}input[type=range]{width:130px}td,th{padding:6px 3px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<section class="band top">
+  <div class="wrap">
+    <div class="head">
+      <h1>Umamusume Dream Match<small>Postav si vysnívaný dostih. Model vypočíta šance a odbehne ho.</small></h1>
+      <div class="race">
+        <label for="preset">Dostih
+          <select id="preset"></select>
+        </label>
+        <label>Povrch
+          <span class="seg" role="group" aria-label="Povrch"><button id="sTurf" aria-pressed="true">Tráva</button><button id="sDirt" aria-pressed="false">Dirt</button></span>
+        </label>
+        <label for="dist"><span>Vzdialenosť <span class="dist" id="distv">2500 m</span></span>
+          <input id="dist" type="range" min="1000" max="3600" step="100" value="2500">
+        </label>
+      </div>
+    </div>
+    <div class="course fig" id="course"><svg id="track" role="img" aria-label="Dráha s koňmi"></svg></div>
+  </div>
+</section>
+<section class="band" style="padding-top:8px">
+  <div class="wrap">
+    <div class="bar">
+      <button class="btn go" id="go">Štart!</button>
+      <button class="btn" id="mc">1000 dostihov</button>
+      <button class="btn" id="draw">Losovať boxy</button>
+      <div class="call" id="call" aria-live="polite">Kone sú v štartovacích boxoch.</div>
+    </div>
+    <div class="podium" id="podium"></div>
+  </div>
+</section>
+<section class="band" style="padding-top:4px">
+  <div class="wrap grid">
+    <div>
+      <div class="panel">
+        <h2>Štartová listina</h2>
+        <p class="sub" id="cardsub"></p>
+        <div class="warn" id="warn" hidden></div>
+        <div class="scroll"><table id="tbl"><thead><tr>
+          <th>Box</th><th>Kôň</th><th class="hide-s">Štýl</th><th title="vhodnosť na povrch a vzdialenosť">Vhodnosť</th>
+          <th class="num">1.</th><th class="num hide-s">2.</th><th class="num hide-s">3.</th><th class="num">Top 3</th><th class="num mcc" title="z 1000 simulovaných dostihov">Sim. výhry</th><th class="num mcc" title="z 1000 simulovaných dostihov">Sim. top 3</th><th></th>
+        </tr></thead><tbody id="rows"></tbody></table></div>
+        <div class="legend"><span><i style="background:var(--red)"></i>1. miesto</span><span><i style="background:#e8902a"></i>2. miesto</span><span><i style="background:var(--gold)"></i>3. miesto</span><span><span class="apt est" style="width:18px;height:18px;font-size:12px">B</span> odhad: kôň na tom nikdy nebežal</span><span>Klikni na koňa pre jeho kartu.</span></div>
+      </div>
+      <div class="panel" style="margin-top:18px">
+        <h2>Na čo sa dá staviť (JRA)</h2>
+        <p class="sub">Najpravdepodobnejší tip modelu pre každý typ stávky v JRA, z 20 000 simulovaných dostihov.</p>
+        <div class="scroll"><table class="bets"><thead><tr><th>Stávka</th><th>Tip modelu</th><th class="num">Šanca</th><th class="num" title="kurz, pri ktorom by stávka bola presne na nule">Férový kurz</th><th class="num hide-s" title="kurz, ak by trh videl šance rovnako ako model a JRA si zobrala svoj podiel">Kurz od JRA</th></tr></thead><tbody id="bets"></tbody></table></div>
+        <p class="sub" style="margin-top:10px">Férový kurz = 1 / šanca. JRA však víťazom vracia len 80 % vsadených peňazí (Win, Place), 77,5 % (Bracket Quinella, Quinella, Wide), 75 % (Exacta, Trio) a 72,5 % (Trifecta). Aj keby trh videl šance rovnako ako model, kurz by bol o tento podiel nižší, takže v priemere stávka stráca 20–27,5 %. Kurz 3,0 znamená výplatu 300 ¥ za stávku 100 ¥.</p>
+      </div>
+      <div class="panel card" id="detail"></div>
+    </div>
+    <aside class="panel">
+      <h2>Kone</h2>
+      <p class="sub" id="pickcount"></p>
+      <input type="search" id="q" placeholder="Hľadaj koňa…" aria-label="Hľadaj koňa">
+      <div class="chips" id="chips"></div>
+      <div class="bar"><button class="btn" id="rand">Náhodné pole</button><button class="btn" id="clear">Vyprázdniť</button></div>
+    </aside>
+  </div>
+</section>
+<section class="band" style="padding-top:0">
+  <div class="wrap"><div class="note">
+    <h2>Ako to funguje</h2>
+    <p><b>Model:</b> multinomická logistická regresia natrénovaná na 1,1 mil. štartoch JRA 1990–2014. Na testovacích rokoch 2018–2021 trafila víťaza v <span id="hit"></span> dostihov (náhoda ≈ 7,6 %). Šance sú normalizované v rámci dostihu, takže P(1.), P(2.) aj P(3.) majú v súčte 100 %.</p>
+    <p><b>Profil koňa</b> = jeho celá kariéra v JRA: výhry, zarobené peniaze, priemerné umiestnenie, rýchlosť finišu a výsledky na danom povrchu a vzdialenosti (kategórie ako v hre: Sprint ≤ 1400 m, Mile ≤ 1800 m, Medium ≤ 2400 m, Long). Ak kôň na povrchu alebo vzdialenosti nikdy nebežal, odhadneme ju z jeho celkovej formy, zhoršenej o toľko, o koľko sa v dátach JRA kone v priemere zhoršia pri prvom štarte na novom povrchu alebo vzdialenosti. Pri 1–2 štartoch výsledok čiastočne miešame s týmto odhadom, aby jeden šťastný dostih neznamenal hneď známku A. Vek je pre všetkých 4 roky a hmotnosť 57 kg (kobyly 55 kg), aby súboj bol fér.</p>
+    <p><b>Pozor na vzdialenosť a povrch:</b> model sa z dát JRA ich vplyv naučil len veľmi slabo. Tréneri nasadzujú kone takmer výlučne na trate, ktoré im sedia, takže situácie ako „šprintér na 3200 m“ v dátach skoro nie sú a model ich nevie odhadnúť. Šance sa preto so zmenou trate menia len málo. Je to obmedzenie modelu, nie realita: Sakura Bakushin O by na 3200 m v skutočnosti sotva uspel.</p>
+    <p><b>Simulácia:</b> trojica 1.–2.–3. sa losuje tak, aby v 1000 dostihoch sedeli všetky šance z tabuľky (na 1., 2. aj 3. miesto). Kôň s 30 % na výhru teda vyhrá zhruba 3 z 10 dostihov a v ostatných 7 nevyhrá, aj keď je favorit. Priebeh behu (kto vedie, kto finišuje) určuje štýl behu odhadnutý z pozície v 3. zákrute v skutočných dostihoch.</p>
+    <p><b>Staty</b> (Speed, Stamina, Power, Wins) sú vypočítané z reálnych dát, nie prevzaté z hry, a hodnotené v porovnaní s ostatnými 52 koňmi. Symboli Rudolf, Maruzensky a Haru Urara chýbajú: behali pred rokom 1986 alebo mimo JRA.</p>
+  </div></div>
+</section>
+<script>
+// 🎓 sem build_model.py vloží obsah model.json (koeficienty
+//    modelu, mediány, profily koní) a pod to celý logic.js
+const M = /*MODEL*/;
+/*LOGIC*/
+{
+// 🎓 P0 = profily koní zoradené podľa mena; byName = rýchle
+//    vyhľadanie profilu podľa mena (slovník meno → profil)
+const P0 = M.profiles.slice().sort((a, b) => a.name.localeCompare(b.name));
+const byName = Object.fromEntries(P0.map(p => [p.name, p]));
+// 🎓 farby štartových čísel podľa 8 skupín (boxov) JRA: [farba pozadia, farba čísla]
+const CLOTH = [null, ["#ffffff", "#111"], ["#111111", "#fff"], ["#d7263d", "#fff"], ["#1f5fbf", "#fff"], ["#f2d21b", "#111"], ["#1f8a4c", "#fff"], ["#f08a24", "#111"], ["#f39ac0", "#111"]];
+const APTC = { A: "#c0392b", B: "#e67e22", C: "#c9a100", D: "#5b8c3a", E: "#3d7ea6", F: "#6b6b9a", G: "#7d7d7d", "–": "#9aa59d" };
+// 🎓 prednastavené dostihy: [názov, vzdialenosť v m, povrch]
+const PRESETS = [
+  ["Arima Kinen", 2500, "turf"], ["Japan Cup", 2400, "turf"], ["Tokyo Yushun (Derby)", 2400, "turf"],
+  ["Tenno Sho (jar)", 3200, "turf"], ["Tenno Sho (jeseň)", 2000, "turf"], ["Takarazuka Kinen", 2200, "turf"],
+  ["Kikuka Sho", 3000, "turf"], ["Yasuda Kinen", 1600, "turf"], ["Sprinters Stakes", 1200, "turf"],
+  ["February Stakes", 1600, "dirt"], ["Champions Cup", 1800, "dirt"], ["Vlastný dostih", null, null]];
+// 🎓 S = stav apky (state): vybrané kone, dostih, šance P, výsledok… Každá akcia
+//    používateľa zmení S a zavolá update(), ktorá všetko prepočíta a prekreslí.
+const S = { field: ["Special Week", "Silence Suzuka", "El Condor Pasa", "Grass Wonder", "Nice Nature", "Twin Turbo", "Oguri Cap", "Tokai Teio", "Mejiro McQueen", "Gold Ship", "Deep Impact", "Kitasan Black"],
+  race: { name: "Arima Kinen", distance: 2500, surface: "turf" }, P: [], mc: null, sel: "Nice Nature", running: false, result: null, raf: 0, seed: 11 };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pc = x => (100 * x).toFixed(x < 0.1 ? 1 : 0) + " %";
+
+// 🎓 rozdelenie koní do 8 farebných skupín ako v JRA (pri viac
+//    ako 8 koňoch majú vonkajšie skupiny po 2 – 3 kone)
+function brackets(n) { // JRA: horses split into 8 brackets, extra ones in the outer brackets
+  if (n <= 8) return Array.from({ length: n }, (_, i) => i + 1);
+  const base = Math.floor(n / 8), extra = n % 8, out = [];
+  for (let b = 1; b <= 8; b++) { const k = base + (b > 8 - extra ? 1 : 0); for (let j = 0; j < k; j++) out.push(b); }
+  return out;
+}
+function cloth(gate, n) { const b = brackets(n)[gate - 1], c = CLOTH[b]; return `<span class="cloth" style="background:${c[0]};color:${c[1]}">${gate}</span>`; }
+const CATSK = { sprint: "Sprint", mile: "Mile", medium: "Medium", long: "Long" };
+function apt(p, kind, key) { const e = aptEst(M, p, kind, key); return { g: aptLetter(e.v), n: e.n }; }
+function aptFor(p) { const c = distcat(S.race.distance); return [apt(p, "surf", S.race.surface), apt(p, "dist", c)]; }
+function aptBadge(a, what) { const t = a.n ? `${what}: ${a.n} štartov` : `${what}: nikdy nebežal – odhad z jeho celkovej formy`; return `<span class="apt${a.n ? "" : " est"}" title="${esc(t)}" style="background:${APTC[a.g] || "#999"}">${esc(a.g)}</span>`; }
+
+const STYLE_SK = { "Front Runner": "Front", "Pace Chaser": "Pace", "Late Surger": "Late", "End Closer": "End", "?": "?" };
+const STYLE_EXP = { "Front Runner": 0.86, "Pace Chaser": 0.95, "Late Surger": 1.06, "End Closer": 1.15, "?": 1 };
+
+// 🎓 compute = jadro apky: model (predict z logic.js) → šance P; potom
+//    rozdelenie trojíc (buildJoint) a 20 000 simulácií pre tabuľku stávok
+function compute() {
+  const field = S.field.map((n, i) => ({ p: byName[n], gate: i + 1 }));
+  S.P = field.length ? predict(M, field, S.race) : [];
+  S.mc = null; S.result = null; S.J = null; S.bets = null;
+  if (field.length >= 3) { S.J = buildJoint(S.P); const br = brackets(field.length); S.bets = betOdds(S.P, 20000, 5, i => br[i], S.J); }
+}
+
+// 🎓 kreslenie dráhy ako SVG (vektorový obrázok skladaný z textu):
+//    pás pre každého koňa, značky vzdialenosti, štart a cieľ
+// --------- track ---------
+const svg = $("track");
+let pos = null;
+function drawTrack(prog) {
+  const n = S.field.length, W = svg.clientWidth || 900, lane = W < 520 ? 22 : 26, top = 26, H = top + Math.max(n, 4) * lane + 14;
+  svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const dirt = S.race.surface === "dirt", c1 = dirt ? "var(--dirt)" : "var(--turf)", c2 = dirt ? "var(--dirt2)" : "var(--turf2)";
+  const L = W < 520 ? 34 : 168, R = W - 30, len = R - L;
+  let h = `<rect width="${W}" height="${H}" fill="${c1}"/>`;
+  for (let x = 0; x < W; x += 60) h += `<rect x="${x}" y="0" width="30" height="${H}" fill="${c2}"/>`;
+  h += `<rect x="0" y="${top - 6}" width="${W}" height="3" fill="#fff" opacity=".9"/><rect x="0" y="${H - 6}" width="${W}" height="3" fill="#fff" opacity=".9"/>`;
+  const step = S.race.distance >= 2400 ? 400 : 200;
+  for (let m = 0; m <= S.race.distance; m += step) {
+    const x = L + len * m / S.race.distance, rem = S.race.distance - m;
+    h += `<line x1="${x}" x2="${x}" y1="${top - 6}" y2="${H - 4}" stroke="#ffffff" stroke-opacity=".18"/>`;
+    if (m > 0 && rem >= step && (W >= 520 || rem % 800 === 0)) h += `<text x="${x}" y="15" fill="#fff" font-size="13" text-anchor="middle" opacity=".85">${rem}</text>`;
+  }
+  h += `<rect x="${R - 2}" y="${top - 6}" width="5" height="${H - top + 3}" fill="var(--red)"/><text x="${R}" y="15" fill="#fff" font-size="14" font-weight="800" text-anchor="end">CIEĽ</text>`;
+  h += `<text x="${L}" y="15" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">ŠTART</text>`;
+  const br = brackets(n);
+  S.field.forEach((nm, i) => {
+    const y = top + i * lane + lane / 2 + 1, f = prog ? prog[i] : 0, x = L + len * f, c = CLOTH[br[i]];
+    if (W >= 520) h += `<text x="${L - 14}" y="${y + 5}" fill="#fff" font-size="15" font-weight="700" text-anchor="end" opacity="${f > 0.06 ? 0 : 1}">${esc(nm)}</text>`;
+    h += `<g transform="translate(${x},${y})"><ellipse cx="-3" cy="${lane / 2 - 5}" rx="13" ry="3" fill="#000" opacity=".22"/><rect x="-13" y="-9" width="26" height="18" rx="4" fill="${c[0]}" stroke="#0005"/><text y="5.5" font-size="15" font-weight="800" text-anchor="middle" fill="${c[1]}">${i + 1}</text></g>`;
+    if (f > 0.06 && W >= 520) h += `<text x="${x - 18}" y="${y + 5}" fill="#fff" font-size="14" font-weight="700" text-anchor="end">${esc(nm)}</text>`;
+  });
+  svg.innerHTML = h;
+}
+const ro = new ResizeObserver(() => drawTrack(pos));
+ro.observe($("course"));
+
+// 🎓 vymyslené cieľové časy pre animáciu (víťaz ~16,3 m/s, ďalší
+//    s odstupmi) – len efekt, model časy nepredpovedá
+function finishTimes(order) { // winner pace about 16.3 m/s, gaps 0.1–0.6 s
+  const r = rng(S.seed * 7 + 3), base = S.race.distance / (16.25 + r() * 0.35), T = new Array(order.length);
+  let t = base; order.forEach((h, k) => { if (k) t += 0.08 + r() * 0.5 * (1 + k / 6); T[h] = t; });
+  return T;
+}
+function fmt(t) { const m = Math.floor(t / 60); return `${m}:${(t - 60 * m).toFixed(1).padStart(4, "0")}`; }
+
+// 🎓 jeden dostih: VÝSLEDOK sa vylosuje hneď na začiatku (sampleOrder podľa šancí
+//    modelu) a animácia ho len prehrá; štýl behu určuje, kto vedie a kto finišuje
+function run() {
+  if (S.running || S.field.length < 3) return;
+  S.seed++;
+  const order = sampleOrder(S.P, rng(S.seed * 9973), S.J);
+  const T0 = finishTimes(order), Tw = T0[order[0]], T = T0.map(t => Tw * (1 + Math.min(0.32, 0.03 * (t - Tw) / 0.3))), Tmax = Tw + 0.15, ex = S.field.map(n => STYLE_EXP[byName[n].style] || 1);
+  const wob = S.field.map((_, i) => rng(S.seed * 31 + i));
+  const ph = wob.map(r => r() * 6.28);
+  S.running = true; S.result = null; $("go").disabled = true; renderPodium();
+  const dur = Math.min(9000, 5200 + S.race.distance * 1.2), t0 = performance.now();
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let said = 0;
+  const frame = now => {
+    const tt = reduce ? Tmax : Math.min(1, Math.max(0, now - t0) / dur) * Tmax;
+    pos = T.map((Ti, i) => { const u = Math.min(1.02, tt / Ti); return Math.min(1.01, u ** ex[i] + 0.012 * Math.sin(u * 9 + ph[i]) * u * Math.max(0, 1 - u)); });
+    drawTrack(pos);
+    const lead = pos.indexOf(Math.max(...pos)), frac = tt / Tmax;
+    if (said === 0 && frac > 0.05) { say(`Štart! Do vedenia sa dostáva <b>${esc(S.field[lead])}</b>.`); said = 1; }
+    if (said === 1 && frac > 0.5) { say(`Polovica trate, vedie <b>${esc(S.field[lead])}</b>.`); said = 2; }
+    if (said === 2 && frac > 0.8) { say(`Cieľová rovinka! <b>${esc(S.field[lead])}</b> ide do finišu!`); said = 3; }
+    if (tt < Tmax) S.raf = requestAnimationFrame(frame);
+    else {
+      S.running = false; $("go").disabled = false; S.result = { order, T: T0 };
+      const w = S.field[order[0]], pw = S.P[order[0]][0];
+      const fav = S.P.map((r, i) => [r[0], i]).sort((a, b) => b[0] - a[0])[0][1], fp = order.indexOf(fav) + 1, ft3 = S.P[fav][0] + S.P[fav][1] + S.P[fav][2];
+      const favTxt = fav === order[0] ? "Favorit modelu vyhral." : `Favorit modelu <b>${esc(S.field[fav])}</b> (${pc(S.P[fav][0])} na výhru) skončil ${fp}.${fp > 3 ? ` Mimo top 3 sa podľa modelu ocitne v ${pc(1 - ft3)} dostihov, takže sa to stáva.` : ""}`;
+      say(`Víťaz: <b>${esc(w)}</b> za ${fmt(T0[order[0]])}! ${pw < 0.12 ? "Prekvapenie, model mu dával len " + pc(pw) + "." : "Model mu dával " + pc(pw) + "."} ${favTxt}`);
+      renderPodium(); renderTable();
+    }
+  };
+  S.raf = requestAnimationFrame(frame);
+}
+function say(h) { $("call").innerHTML = h; }
+// 🎓 funkcie render… zapíšu výsledky do stránky (innerHTML = HTML obsah prvku)
+function renderPodium() {
+  if (!S.result) { $("podium").innerHTML = ""; return; }
+  const { order, T } = S.result, n = S.field.length;
+  $("podium").innerHTML = order.slice(0, 3).map((h, k) => `<div><span class="pl">${k + 1}.</span>${cloth(h + 1, n)}<span><span class="nm">${esc(S.field[h])}</span><br><span class="jp">${k ? "+" + (T[h] - T[order[0]]).toFixed(1) + " s" : fmt(T[h])}</span></span></div>`).join("");
+}
+
+// --------- table ---------
+function renderTable() {
+  const n = S.field.length, rank = S.P.map((r, i) => [r[0], i]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  $("cardsub").textContent = n >= 3 ? `${S.race.name} · ${S.race.distance} m · ${S.race.surface === "turf" ? "tráva" : "dirt"} · ${n} koní · favorit modelu: ${S.field[rank[0]]}` : "Vyber aspoň 3 kone vpravo.";
+  document.querySelectorAll(".mcc").forEach(e => e.style.display = S.mc ? "" : "none");
+  const nz = S.field.filter(nm => !byName[nm].surf_n[S.race.surface]).length;
+  $("warn").hidden = !(n && nz >= n / 2);
+  $("warn").textContent = `Pozor: ${nz} z ${n} koní nikdy nebežalo na ${S.race.surface === "dirt" ? "dirte" : "tráve"}. Ich vhodnosť je len odhad (podľa dát sa kone pri prvom štarte na novom povrchu zhoršia), takže šance sú neistejšie.`;
+  const fin = S.result ? Object.fromEntries(S.result.order.map((h, k) => [h, k + 1])) : null;
+  $("rows").innerHTML = S.field.map((nm, i) => {
+    const p = byName[nm], P = S.P[i], [a1, a2] = aptFor(p);
+    return `<tr data-n="${esc(nm)}" class="${nm === S.sel ? "sel" : ""}"><td>${cloth(i + 1, n)}</td>
+      <td><div class="nm" style="white-space:nowrap">${esc(nm)}${fin ? ` <span class="jp">(${fin[i]}.)</span>` : ""}</div><div class="jp">${esc(p.jp)}</div></td>
+      <td class="hide-s">${STYLE_SK[p.style]}</td>
+      <td style="white-space:nowrap">${aptBadge(a1, S.race.surface === "turf" ? "Tráva" : "Dirt")} ${aptBadge(a2, CATSK[distcat(S.race.distance)])}</td>
+      <td class="num"><b>${pc(P[0])}</b></td><td class="num hide-s">${pc(P[1])}</td><td class="num hide-s">${pc(P[2])}</td><td class="num"><b>${pc(P[0] + P[1] + P[2])}</b><div class="meter" title="1.: ${pc(P[0])}, 2.: ${pc(P[1])}, 3.: ${pc(P[2])}"><i style="width:${100 * P[0]}%;background:var(--red)"></i><i style="width:${100 * P[1]}%;background:#e8902a"></i><i style="width:${100 * P[2]}%;background:var(--gold)"></i></div></td>
+      <td class="num mcc" style="display:${S.mc ? "" : "none"}">${S.mc ? Math.round(S.mc[i].win * 1000) + "×" : ""}</td><td class="num mcc" style="display:${S.mc ? "" : "none"}">${S.mc ? Math.round(S.mc[i].top3 * 1000) + "×" : ""}</td>
+      <td><button class="x" data-rm="${esc(nm)}" aria-label="Odstrániť ${esc(nm)}">×</button></td></tr>`;
+  }).join("");
+}
+
+// --------- bets ---------
+// 🎓 tabuľka stávok: férový kurz = 1 / šanca; kurz od JRA = výplatný podiel / šanca (JRA si nechá 20 – 27,5 %)
+function renderBets() {
+  const n = S.field.length, br = brackets(n);
+  if (!S.bets) { $("bets").innerHTML = `<tr><td colspan="5" class="sub">Pridaj aspoň 3 kone.</td></tr>`; return; }
+  const horse = i => cloth(+i + 1, n), bracket = b => { const c = CLOTH[+b]; return `<span class="cloth" style="background:${c[0]};color:${c[1]}">${b}</span>`; };
+  const show = (id, key) => {
+    if (id === "bracket") return key.split("-").map(bracket).join("–");
+    const sep = key.includes(">") ? ">" : "-", parts = key.split(sep);
+    const names = parts.map(i => esc(S.field[+i])).join(sep === ">" ? " → " : " + ");
+    return `<span class="sel2">${parts.map(horse).join(sep === ">" ? "→" : "")}</span><span class="jp">${names}</span>`;
+  };
+  $("bets").innerHTML = BETS.map(B => {
+    if (n < B.min) return `<tr><td><b>${esc(B.sk)}</b><div class="rule">${esc(B.rule)}</div></td><td colspan="4" class="sub">JRA ju predáva až od ${B.min} koní.</td></tr>`;
+    const t = S.bets[B.id][0], fair = 1 / t.p, jra = B.rate / t.p;
+    return `<tr><td><b>${esc(B.sk)}</b><div class="rule">${esc(B.id === "place" && n <= 7 ? "kôň je v top 2 (pri 5–7 koňoch)" : B.rule)}</div></td><td>${show(B.id, t.key)}</td><td class="num"><b>${pc(t.p)}</b></td><td class="num">${fair.toFixed(1)}</td><td class="num hide-s">${jra.toFixed(1)}</td></tr>`;
+  }).join("");
+}
+
+// --------- detail card ---------
+// 🎓 staty na karte koňa: percentil medzi Umamusume koňmi → známka S až E
+const PCT = {};
+for (const k of ["Speed", "Stamina", "Power", "Wins"]) {
+  const v = M.profiles.map(p => p.stats_p[k]).sort((a, b) => a - b);
+  PCT[k] = x => v.filter(y => y < x).length / (v.length - 1);
+}
+const G = q => q >= 0.9 ? "S" : q >= 0.7 ? "A" : q >= 0.45 ? "B" : q >= 0.25 ? "C" : q >= 0.1 ? "D" : "E";
+function renderDetail() {
+  const p = byName[S.sel]; if (!p) { $("detail").innerHTML = ""; return; }
+  const i = S.field.indexOf(p.name), P = i >= 0 ? S.P[i] : null;
+  const stats = ["Speed", "Stamina", "Power", "Wins"].map(k => { const q = PCT[k](p.stats_p[k]); return `<div class="stat"><span>${k}</span><span class="t"><i style="width:${(8 + 92 * q).toFixed(0)}%"></i></span><span class="grade">${G(q)}</span></div>`; }).join("");
+  const keys = [["Tráva", "surf", "turf"], ["Dirt", "surf", "dirt"], ["Sprint", "dist", "sprint"], ["Mile", "dist", "mile"], ["Medium", "dist", "medium"], ["Long", "dist", "long"]];
+  const apts = keys.map(([lab, k1, k2]) => { const a = apt(p, k1, k2); return `<div>${aptBadge(a, lab)} ${lab} <span class="jp">${a.n ? a.n + "×" : "odhad"}</span></div>`; }).join("");
+  $("detail").innerHTML = `<div><h2>${esc(p.name)}</h2><p class="sub"><span class="jp">${esc(p.jp)}</span> · ${esc(p.years)} · ${p.sex === "female" ? "kobyla" : p.sex === "gelding" ? "valach" : "žrebec"} · štýl ${esc(p.style)}</p>${stats}
+    <p class="sub" style="margin-top:8px">Hodnotenie v porovnaní s ostatnými Umamusume koňmi v dátach.</p></div>
+    <div><div class="apts">${apts}</div>
+    <div class="facts"><div><b>${p.starts}</b><span>štartov v JRA</span></div><div><b>${p.wins}</b><span>výhier</span></div><div><b>${p.g1_wins}</b><span>výhier v G1</span></div><div><b>${P ? pc(P[0]) : "–"}</b><span>šanca na výhru tu</span></div></div>
+    <p class="sub" style="margin-top:8px">Najčastejší džokej: <span class="jp">${esc(p.jockey)}</span> (jej džokeji vyhrávali v priemere ${pc(p.jockey_rate)} jázd za posledný rok)</p></div>`;
+}
+
+// --------- picker ---------
+function renderChips() {
+  const q = $("q").value.trim().toLowerCase(), full = S.field.length >= 18;
+  $("pickcount").textContent = `${S.field.length} / 18 koní v dostihu · ${P0.length} na výber`;
+  $("chips").innerHTML = P0.filter(p => !q || p.name.toLowerCase().includes(q) || p.jp.includes(q)).map(p => {
+    const on = S.field.includes(p.name);
+    return `<button class="chip" data-p="${esc(p.name)}" aria-pressed="${on}" ${!on && full ? "disabled" : ""}>${esc(p.name)}</button>`;
+  }).join("") || `<p class="sub">Nič sa nenašlo.</p>`;
+}
+
+// 🎓 update = po každej zmene prepočítaj šance a prekresli všetko
+function update() { cancelAnimationFrame(S.raf); S.running = false; $("go").disabled = S.field.length < 3; pos = null; compute(); drawTrack(null); renderTable(); renderDetail(); renderChips(); renderPodium(); renderBets(); say(S.field.length < 3 ? "Vyber aspoň 3 kone." : "Kone sú v štartovacích boxoch."); }
+
+// --------- race settings ---------
+// 🎓 ovládanie: addEventListener("click" / "input" / "change", funkcia)
+//    = keď používateľ klikne alebo niečo zmení, spusti funkciu
+$("preset").innerHTML = PRESETS.map((p, i) => `<option value="${i}">${p[0]}${p[1] ? ` (${p[1]} m, ${p[2] === "turf" ? "tráva" : "dirt"})` : ""}</option>`).join("");
+function setSurface(s) { S.race.surface = s; $("sTurf").setAttribute("aria-pressed", s === "turf"); $("sDirt").setAttribute("aria-pressed", s === "dirt"); }
+function custom() { S.race.name = "Vlastný dostih"; $("preset").value = PRESETS.length - 1; }
+$("preset").addEventListener("change", e => { const p = PRESETS[+e.target.value]; S.race.name = p[0]; if (p[1]) { S.race.distance = p[1]; $("dist").value = p[1]; setSurface(p[2]); } $("distv").textContent = S.race.distance + " m"; update(); });
+$("dist").addEventListener("input", e => { S.race.distance = +e.target.value; $("distv").textContent = S.race.distance + " m"; custom(); update(); });
+$("sTurf").addEventListener("click", () => { setSurface("turf"); custom(); update(); });
+$("sDirt").addEventListener("click", () => { setSurface("dirt"); custom(); update(); });
+
+$("go").addEventListener("click", run);
+// 🎓 tlačidlo „1000 dostihov“: Monte Carlo – 1000 simulovaných dostihov ukáže, že ani favorit nevyhrá väčšinu
+$("mc").addEventListener("click", () => { if (S.field.length < 3) return; S.mc = monteCarlo(S.P, 1000, ++S.seed, S.J); renderTable(); const best = S.mc.map((m, i) => [m.win, i]).sort((a, b) => b[0] - a[0])[0]; say(`Z 1000 dostihov vyhral najčastejšie <b>${esc(S.field[best[1]])}</b> (${Math.round(best[0] * 1000)}×, model čakal ${Math.round(S.P[best[1]][0] * 1000)}×). Ani favorit nevyhrá väčšinu dostihov.`); });
+$("draw").addEventListener("click", () => { const r = rng(++S.seed * 17); for (let i = S.field.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [S.field[i], S.field[j]] = [S.field[j], S.field[i]]; } update(); });
+$("rows").addEventListener("click", e => { const rm = e.target.closest("[data-rm]"); if (rm) { S.field = S.field.filter(n => n !== rm.dataset.rm); update(); return; } const tr = e.target.closest("tr[data-n]"); if (tr) { S.sel = tr.dataset.n; renderTable(); renderDetail(); } });
+$("chips").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return; const n = b.dataset.p; if (S.field.includes(n)) S.field = S.field.filter(x => x !== n); else if (S.field.length < 18) S.field.push(n); S.sel = n; update(); });
+$("q").addEventListener("input", renderChips);
+$("rand").addEventListener("click", () => { const r = rng(++S.seed * 101), pool = P0.map(p => p.name); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; } S.field = pool.slice(0, 12); update(); });
+$("clear").addEventListener("click", () => { S.field = []; update(); });
+$("hit").textContent = (100 * M.test_hit).toFixed(1).replace(".", ",") + " %";
+// 🎓 prvé vykreslenie po načítaní stránky
+update();
+}
+</script>
+</body>
+</html>

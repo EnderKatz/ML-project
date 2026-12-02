@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umamusume Dream Match</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+JP:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday/game: a race day you set up yourself, lively but legible
+   IDEA a JRA race card (出馬表) plus the turf course itself, saddle cloths in the real 8 bracket colours
+   PICTURE the course: one lane per horse on striped turf, furlong posts, finish post; horses run in it
+   COLOUR turf green ground band, white rails, JRA bracket colours as identity, red finish accent
+   TYPE Barlow Condensed (race-card numerals, names) + Noto Sans text
+   LAYOUT title + race settings across the top, course full width beneath, then card table | horse picker; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f1,#0d1510);--panel:light-dark(#ffffff,#16211a);--ink:light-dark(#14201a,#e9efe9);--mute:light-dark(#5a6a60,#9bab9f);--line:light-dark(#dbe3dc,#2a3a30);--turf:#2f7a43;--turf2:#2a6e3c;--turfd:#1d5530;--dirt:#9a6b3f;--dirt2:#8c5f36;--red:#d7263d;--gold:#c99700}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--turfd);color:#fff;padding-bottom:0}
+.head{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+h1{font:800 clamp(34px,5vw,50px)/1.02 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0}
+h1 small{display:block;font:600 17px/1.3 "Noto Sans",sans-serif;opacity:.85;margin-top:6px;letter-spacing:0}
+.race{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.race label{display:grid;gap:4px;font-size:13px;font-weight:600;opacity:.95}
+select,input[type=search]{font:16px "Noto Sans",sans-serif;padding:9px 10px;border-radius:8px;border:1px solid #ffffff55;background:#ffffff18;color:#fff;min-height:44px}
+select option{color:#111}
+.seg{display:flex;border:1px solid #ffffff55;border-radius:8px;overflow:hidden;min-height:44px}
+.seg button{background:none;border:0;color:#fff;font:600 15px "Noto Sans",sans-serif;padding:0 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--turfd)}
+input[type=range]{accent-color:#fff;width:170px;height:44px}
+.dist{font:700 20px "Barlow Condensed",sans-serif;white-space:nowrap;margin-left:4px}
+.course{margin-top:18px;border-radius:12px 12px 0 0;overflow:hidden;background:var(--turf)}
+.fig{position:relative}
+.fig svg{display:block;width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0 4px}
+.btn{font:700 17px "Barlow Condensed",sans-serif;letter-spacing:.02em;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff;font-size:20px;padding:0 26px}
+.btn:hover{filter:brightness(1.06)}.btn:focus-visible,.seg button:focus-visible,select:focus-visible,.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn:disabled{opacity:.5;cursor:default}
+.call{flex:1 1 260px;font-weight:600;min-height:44px;padding-top:9px}
+.call b{color:var(--red)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font:800 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600;text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:pointer}tbody tr:hover{background:color-mix(in srgb,var(--turf) 8%,transparent)}
+tr.sel{background:color-mix(in srgb,var(--turf) 14%,transparent)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cloth{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:5px;font:800 17px "Barlow Condensed",sans-serif;border:1px solid #0003}
+.nm{font:700 18px/1.1 "Barlow Condensed",sans-serif}.jp{font:500 12px "Noto Sans JP",sans-serif;color:var(--mute)}
+.apt.est{background:transparent!important;border:2px dashed var(--mute);color:var(--ink)}
+.warn{background:color-mix(in srgb,var(--gold) 18%,var(--panel));border:1px solid var(--gold);border-radius:8px;padding:8px 12px;font-size:14px;margin:0 0 10px}
+.bets td{vertical-align:top}.bets .rule{color:var(--mute);font-size:13px}.sel2{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.apt{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:4px;font:800 14px "Barlow Condensed",sans-serif;color:#fff}
+.meter{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line);min-width:64px;margin-top:3px}
+.meter i{display:block;height:100%}
+.x{background:none;border:0;color:var(--mute);font-size:20px;cursor:pointer;width:36px;height:36px;border-radius:6px}
+.x:hover{background:var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:520px;overflow:auto;padding:2px}
+.chip{font:600 14px "Noto Sans",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--turfd);color:#fff;border-color:var(--turfd)}
+.chip:disabled{opacity:.4;cursor:default}
+#q{width:100%;margin-bottom:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.stat{display:grid;grid-template-columns:76px minmax(0,1fr) 30px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.stat .t{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.stat .t i{display:block;height:100%;background:var(--turf)}
+.grade{font:800 20px "Barlow Condensed",sans-serif;text-align:center}
+.apts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:14px}
+.apts div{display:flex;align-items:center;gap:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px;margin-top:10px}
+.facts div{background:var(--bg);border-radius:8px;padding:8px}.facts b{display:block;font:800 24px "Barlow Condensed",sans-serif}
+.facts span{font-size:13px;color:var(--mute)}
+.podium{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.podium div{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:center}
+.podium .pl{font:800 28px "Barlow Condensed",sans-serif;color:var(--red);width:26px}
+.note{font-size:14px;color:var(--mute);max-width:80ch}
+.note p{margin:.4em 0}
+svg text{font-family:"Barlow Condensed",sans-serif}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.chips{max-height:none}}
+@media(max-width:600px){.card{grid-template-columns:minmax(0,1fr)}#rows .jp{display:none}#rows .nm{white-space:normal!important;font-size:16px}.meter{min-width:40px}.hide-s{display:none}input[type=range]{width:130px}td,th{padding:6px 3px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<section class="band top">
+  <div class="wrap">
+    <div class="head">
+      <h1>Umamusume Dream Match<small>Postav si vysnívaný dostih. Model vypočíta šance a odbehne ho.</small></h1>
+      <div class="race">
+        <label for="preset">Dostih
+          <select id="preset"></select>
+        </label>
+        <label>Povrch
+          <span class="seg" role="group" aria-label="Povrch"><button id="sTurf" aria-pressed="true">Tráva</button><button id="sDirt" aria-pressed="false">Dirt</button></span>
+        </label>
+        <label for="dist"><span>Vzdialenosť <span class="dist" id="distv">2500 m</span></span>
+          <input id="dist" type="range" min="1000" max="3600" step="100" value="2500">
+        </label>
+      </div>
+    </div>
+    <div class="course fig" id="course"><svg id="track" role="img" aria-label="Dráha s koňmi"></svg></div>
+  </div>
+</section>
+<section class="band" style="padding-top:8px">
+  <div class="wrap">
+    <div class="bar">
+      <button class="btn go" id="go">Štart!</button>
+      <button class="btn" id="mc">1000 dostihov</button>
+      <button class="btn" id="draw">Losovať boxy</button>
+      <div class="call" id="call" aria-live="polite">Kone sú v štartovacích boxoch.</div>
+    </div>
+    <div class="podium" id="podium"></div>
+  </div>
+</section>
+<section class="band" style="padding-top:4px">
+  <div class="wrap grid">
+    <div>
+      <div class="panel">
+        <h2>Štartová listina</h2>
+        <p class="sub" id="cardsub"></p>
+        <div class="warn" id="warn" hidden></div>
+        <div class="scroll"><table id="tbl"><thead><tr>
+          <th>Box</th><th>Kôň</th><th class="hide-s">Štýl</th><th title="vhodnosť na povrch a vzdialenosť">Vhodnosť</th>
+          <th class="num">1.</th><th class="num hide-s">2.</th><th class="num hide-s">3.</th><th class="num">Top 3</th><th class="num mcc" title="z 1000 simulovaných dostihov">Sim. výhry</th><th class="num mcc" title="z 1000 simulovaných dostihov">Sim. top 3</th><th></th>
+        </tr></thead><tbody id="rows"></tbody></table></div>
+        <div class="legend"><span><i style="background:var(--red)"></i>1. miesto</span><span><i style="background:#e8902a"></i>2. miesto</span><span><i style="background:var(--gold)"></i>3. miesto</span><span><span class="apt est" style="width:18px;height:18px;font-size:12px">B</span> odhad: kôň na tom nikdy nebežal</span><span>Klikni na koňa pre jeho kartu.</span></div>
+      </div>
+      <div class="panel" style="margin-top:18px">
+        <h2>Na čo sa dá staviť (JRA)</h2>
+        <p class="sub">Najpravdepodobnejší tip modelu pre každý typ stávky v JRA, z 20 000 simulovaných dostihov.</p>
+        <div class="scroll"><table class="bets"><thead><tr><th>Stávka</th><th>Tip modelu</th><th class="num">Šanca</th><th class="num" title="kurz, pri ktorom by stávka bola presne na nule">Férový kurz</th><th class="num hide-s" title="kurz, ak by trh videl šance rovnako ako model a JRA si zobrala svoj podiel">Kurz od JRA</th></tr></thead><tbody id="bets"></tbody></table></div>
+        <p class="sub" style="margin-top:10px">Férový kurz = 1 / šanca. JRA však víťazom vracia len 80 % vsadených peňazí (Win, Place), 77,5 % (Bracket Quinella, Quinella, Wide), 75 % (Exacta, Trio) a 72,5 % (Trifecta). Aj keby trh videl šance rovnako ako model, kurz by bol o tento podiel nižší, takže v priemere stávka stráca 20–27,5 %. Kurz 3,0 znamená výplatu 300 ¥ za stávku 100 ¥.</p>
+      </div>
+      <div class="panel card" id="detail"></div>
+    </div>
+    <aside class="panel">
+      <h2>Kone</h2>
+      <p class="sub" id="pickcount"></p>
+      <input type="search" id="q" placeholder="Hľadaj koňa…" aria-label="Hľadaj koňa">
+      <div class="chips" id="chips"></div>
+      <div class="bar"><button class="btn" id="rand">Náhodné pole</button><button class="btn" id="clear">Vyprázdniť</button></div>
+    </aside>
+  </div>
+</section>
+<section class="band" style="padding-top:0">
+  <div class="wrap"><div class="note">
+    <h2>Ako to funguje</h2>
+    <p><b>Model:</b> multinomická logistická regresia natrénovaná na 1,1 mil. štartoch JRA 1990–2014. Na testovacích rokoch 2018–2021 trafila víťaza v <span id="hit"></span> dostihov (náhoda ≈ 7,6 %). Šance sú normalizované v rámci dostihu, takže P(1.), P(2.) aj P(3.) majú v súčte 100 %.</p>
+    <p><b>Profil koňa</b> = jeho celá kariéra v JRA: výhry, zarobené peniaze, priemerné umiestnenie, rýchlosť finišu a výsledky na danom povrchu a vzdialenosti (kategórie ako v hre: Sprint ≤ 1400 m, Mile ≤ 1800 m, Medium ≤ 2400 m, Long). Ak kôň na povrchu alebo vzdialenosti nikdy nebežal, odhadneme ju z jeho celkovej formy, zhoršenej o toľko, o koľko sa v dátach JRA kone v priemere zhoršia pri prvom štarte na novom povrchu alebo vzdialenosti. Pri 1–2 štartoch výsledok čiastočne miešame s týmto odhadom, aby jeden šťastný dostih neznamenal hneď známku A. Vek je pre všetkých 4 roky a hmotnosť 57 kg (kobyly 55 kg), aby súboj bol fér.</p>
+    <p><b>Pozor na vzdialenosť a povrch:</b> model sa z dát JRA ich vplyv naučil len veľmi slabo. Tréneri nasadzujú kone takmer výlučne na trate, ktoré im sedia, takže situácie ako „šprintér na 3200 m“ v dátach skoro nie sú a model ich nevie odhadnúť. Šance sa preto so zmenou trate menia len málo. Je to obmedzenie modelu, nie realita: Sakura Bakushin O by na 3200 m v skutočnosti sotva uspel.</p>
+    <p><b>Simulácia:</b> trojica 1.–2.–3. sa losuje tak, aby v 1000 dostihoch sedeli všetky šance z tabuľky (na 1., 2. aj 3. miesto). Kôň s 30 % na výhru teda vyhrá zhruba 3 z 10 dostihov a v ostatných 7 nevyhrá, aj keď je favorit. Priebeh behu (kto vedie, kto finišuje) určuje štýl behu odhadnutý z pozície v 3. zákrute v skutočných dostihoch.</p>
+    <p><b>Staty</b> (Speed, Stamina, Power, Wins) sú vypočítané z reálnych dát, nie prevzaté z hry, a hodnotené v porovnaní s ostatnými 52 koňmi. Symboli Rudolf, Maruzensky a Haru Urara chýbajú: behali pred rokom 1986 alebo mimo JRA.</p>
+  </div></div>
+</section>
+<script>
+const M = {"feats":["h_starts_log","h_win_rate","h_top3_rate","h_prize_log","h_avg_rel_place_5","h_avg_last3f_rel_5","h_surface_avg_rel","h_distcat_avg_rel","j_win_rate","age","is_female","is_gelding","weight_carried","horse_no_rel","field_size","distance_km","is_turf","h_prize_log_rank","h_prize_log_diff","h_avg_rel_place_5_rank","h_avg_rel_place_5_diff","h_win_rate_rank","h_win_rate_diff","j_win_rate_rank","j_win_rate_diff","h_avg_last3f_rel_5_rank","h_avg_last3f_rel_5_diff","h_surface_avg_rel_rank","h_surface_avg_rel_diff","h_distcat_avg_rel_rank","h_distcat_avg_rel_diff"],"horse":["h_starts_log","h_win_rate","h_top3_rate","h_prize_log","h_avg_rel_place_5","h_avg_last3f_rel_5","h_surface_avg_rel","h_distcat_avg_rel","j_win_rate","age","is_female","is_gelding","weight_carried"],"race":["horse_no_rel","field_size","distance_km","is_turf"],"relf":["h_prize_log","h_avg_rel_place_5","h_win_rate","j_win_rate","h_avg_last3f_rel_5","h_surface_avg_rel","h_distcat_avg_rel"],"medians":{"h_starts_log":2.0794415416798357,"h_win_rate":0.07914979935229513,"h_top3_rate":0.2662700647704872,"h_prize_log":6.439350371100098,"h_avg_rel_place_5":0.4481183522359993,"h_avg_last3f_rel_5":-0.029999999999998295,"h_surface_avg_rel":0.39148269751588005,"h_distcat_avg_rel":0.3987012987012987,"j_win_rate":0.06956902135833913,"age":3.0,"is_female":0.0,"is_gelding":0.0,"weight_carried":55.0},"mean":{"h_starts_log":1.9268841003378034,"h_win_rate":0.09690475887603872,"h_top3_rate":0.28323245071785097,"h_prize_log":5.156185342665794,"h_avg_rel_place_5":0.46146309795001783,"h_avg_last3f_rel_5":0.03547092087149117,"h_surface_avg_rel":0.41411330277873626,"h_distcat_avg_rel":0.419239147142135,"j_win_rate":0.07729290395663845,"age":3.536619680373496,"is_female":0.38444873406356617,"is_gelding":0.02379691147423236,"weight_carried":54.59103788831029,"horse_no_rel":0.5370757766205781,"field_size":14.07383910935536,"distance_km":1.570560423774466,"is_turf":0.5054920093374035,"h_prize_log_rank":0.5370757766205781,"h_prize_log_diff":1.0805187275037437e-18,"h_avg_rel_place_5_rank":0.5370757766205781,"h_avg_rel_place_5_diff":7.665303518914935e-20,"h_win_rate_rank":0.5370757766205781,"h_win_rate_diff":1.8677324406458854e-20,"j_win_rate_rank":0.5370757766205781,"j_win_rate_diff":2.132504384366533e-20,"h_avg_last3f_rel_5_rank":0.5370757766205781,"h_avg_last3f_rel_5_diff":-2.7730655903278735e-19,"h_surface_avg_rel_rank":0.5370757766205781,"h_surface_avg_rel_diff":-2.1725005226885694e-19,"h_distcat_avg_rel_rank":0.5370757766205781,"h_distcat_avg_rel_diff":-3.658213773006217e-20},"std":{"h_starts_log":1.0149891184835231,"h_win_rate":0.07143455134826063,"h_top3_rate":0.13840339634725216,"h_prize_log":3.2545939458922257,"h_avg_rel_place_5":0.20629478723513284,"h_avg_last3f_rel_5":0.6478523632195944,"h_surface_avg_rel":0.18952728457324702,"h_distcat_avg_rel":0.1916381746497044,"j_win_rate":0.038754590457982754,"age":1.1807068908262894,"is_female":0.4864649189917171,"is_gelding":0.1524160074782866,"weight_carried":1.6677308804940503,"horse_no_rel":0.2879683924955618,"field_size":2.6016349288116163,"distance_km":0.3564712837403488,"is_turf":0.49997006136705174,"h_prize_log_rank":0.2705247337934342,"h_prize_log_diff":1.8699688963520726,"h_avg_rel_place_5_rank":0.27797689408121856,"h_avg_rel_place_5_diff":0.18611337618473903,"h_win_rate_rank":0.2718530050039605,"h_win_rate_diff":0.04491331488013119,"j_win_rate_rank":0.28795289694890247,"j_win_rate_diff":0.0353717729352638,"h_avg_last3f_rel_5_rank":0.27712644731657315,"h_avg_last3f_rel_5_diff":0.5959433433246614,"h_surface_avg_rel_rank":0.27665015530591835,"h_surface_avg_rel_diff":0.16848473619445287,"h_distcat_avg_rel_rank":0.2748620813621325,"h_distcat_avg_rel_diff":0.1717610183966886},"coef":[[-0.03822734206914902,-0.03035927377641201,0.07610076665878296,0.030286572873592377,0.06966884434223175,-0.0017423053504899144,-0.03992179036140442,-0.02790866792201996,-0.05730000138282776,-0.030789107084274292,-0.030641963705420494,0.0025184915866702795,0.016616854816675186,0.002550060860812664,-0.09535518288612366,-0.0036099334247410297,0.01175463106483221,0.11903832852840424,0.01637604832649231,-0.03962157666683197,-0.12555180490016937,0.02959532104432583,0.07860701531171799,0.026612183079123497,0.1732724905014038,0.014296294189989567,-0.016227908432483673,-0.037069518119096756,-0.04768317937850952,-0.01450223196297884,-0.011832574382424355],[0.05319158360362053,0.01910366676747799,-0.0036117418203502893,-0.025310104712843895,0.02383272536098957,0.00495982076972723,-0.026525307446718216,-0.019726311787962914,0.0010304768802598119,-0.05253659561276436,-0.012083062902092934,-0.00898122787475586,0.019998425617814064,-0.0009168011602014303,-0.07834846526384354,-0.0035926317796111107,0.004886200185865164,0.05680620297789574,0.04683995991945267,-0.0012601736234501004,-0.10855487734079361,0.0054462808184325695,-0.001194992451928556,0.03227776288986206,0.024177445098757744,0.00026709583471529186,0.021085206419229507,-0.019062448292970657,-0.025000328198075294,-0.015596078708767891,0.0077984509989619255],[0.09602830559015274,0.04076288640499115,-0.04620247706770897,-0.07537489384412766,-0.0023871257435530424,-0.012636469677090645,-0.014869880862534046,-0.008020487613976002,0.024367766454815865,-0.03205810487270355,0.0030989835504442453,0.002681736834347248,0.004972876515239477,-0.022422783076763153,-0.07133302837610245,-0.005118964239954948,0.0021942409221082926,-0.010603238828480244,0.06597235798835754,0.018168240785598755,-0.050386350601911545,-0.005217314697802067,-0.047492098063230515,-0.001071376958861947,-0.019532445818185806,-0.025934405624866486,0.008476896211504936,-0.0011477969819679856,-0.0057078516110777855,-0.0033315818291157484,0.012824506498873234],[-0.11099265515804291,-0.029506515711545944,-0.026286214590072632,0.07039807736873627,-0.091114342212677,0.009419325739145279,0.08131712675094604,0.055656127631664276,0.03190212324261665,0.11538273841142654,0.03962569683790207,0.0037810367066413164,-0.04158793389797211,0.02078974060714245,0.2450372874736786,0.01232151873409748,-0.018834341317415237,-0.16524094343185425,-0.12918810546398163,0.02271365188062191,0.28449317812919617,-0.029824143275618553,-0.02992008440196514,-0.05781816691160202,-0.17791756987571716,0.011371718719601631,-0.013334371149539948,0.05727963522076607,0.07839055359363556,0.033429767936468124,-0.008790310472249985]],"intercept":[-0.8156960010528564,-0.6301379203796387,-0.524590253829956,1.9790856838226318],"test_hit":0.2524271844660194,"pen_surf":{"dirt":0.041291115518069105,"turf":0.1177192567618814},"pen_dist":{"long":0.061258197218188495,"medium":0.07261531037499665,"mile":0.08206447380044486,"sprint":0.0},"profiles":[{"name":"Admire Vega","jp":"アドマイヤベガ","sex":"male","years":"1998–1999","starts":8,"wins":4,"top3":5,"g1_wins":1,"prize_log":10.277159230146447,"win_rate":0.3878542536033383,"top3_rate":0.5271645631192238,"avg_rel":0.12148008241758243,"last3f_rel":-0.9875000000000025,"surf":{"turf":0.12148008241758243,"dirt":null},"dist":{"sprint":null,"mile":0.23076923076923078,"medium":0.06398809523809523,"long":0.35714285714285715},"surf_n":{"turf":8,"dirt":0},"dist_n":{"sprint":0,"mile":1,"medium":6,"long":1},"jockey":"武豊","jockey_rate":0.22145401831096284,"style":"End Closer","stats_p":{"Speed":0.9952590346221886,"Power":0.9982502891045302,"Stamina":0.987203692049507,"Wins":0.9968022525013827}},{"name":"Agnes Tachyon","jp":"アグネスタキオン","sex":"male","years":"2000–2001","starts":4,"wins":4,"top3":4,"g1_wins":1,"prize_log":10.008261896428849,"win_rate":0.6094852556623888,"top3_rate":0.685544313473066,"avg_rel":0.0,"last3f_rel":-1.2624999999999993,"surf":{"turf":0.0,"dirt":null},"dist":{"sprint":null,"mile":null,"medium":0.0,"long":null},"surf_n":{"turf":4,"dirt":0},"dist_n":{"sprint":0,"mile":0,"medium":4,"long":0},"jockey":"河内洋","jockey_rate":0.1689985476556326,"style":"Pace Chaser","stats_p":{"Speed":0.9988375031589588,"Power":0.9000553069535925,"Stamina":0.9961401300608349,"Wins":1.0}},{"name":"Air Groove","jp":"エアグルーヴ","sex":"female","years":"1995–1998","starts":19,"wins":9,"top3":17,"g1_wins":2,"prize_log":11.316881383537737,"win_rate":0.4211998540743965,"top3_rate":0.8090368270141574,"avg_rel":0.08948417423649621,"last3f_rel":-0.8500000000000006,"surf":{"turf":0.08948417423649621,"dirt":null},"dist":{"sprint":0.0625,"mile":0.03333333333333333,"medium":0.08959994254111901,"long":0.2},"surf_n":{"turf":19,"dirt":0},"dist_n":{"sprint":2,"mile":3,"medium":12,"long":2},"jockey":"武豊","jockey_rate":0.2007427785272578,"style":"Pace Chaser","stats_p":{"Speed":0.990224917867071,"Power":0.8627381969933129,"Stamina":0.9873295573736103,"Wins":0.9967419176429182}},{"name":"Almond Eye","jp":"アーモンドアイ","sex":"female","years":"2017–2020","starts":14,"wins":10,"top3":13,"g1_wins":8,"prize_log":11.931354839310071,"win_rate":0.6039056935080425,"top3_rate":0.8116947173124389,"avg_rel":0.05757783882783883,"last3f_rel":-0.9464285714285714,"surf":{"turf":0.05757783882783883,"dirt":null},"dist":{"sprint":0.0625,"mile":0.03504273504273504,"medium":0.0,"long":0.5333333333333333},"surf_n":{"turf":14,"dirt":0},"dist_n":{"sprint":1,"mile":6,"medium":6,"long":1},"jockey":"ルメール","jockey_rate":0.25338586686280273,"style":"Late Surger","stats_p":{"Speed":0.9941470811220622,"Power":0.9976167730906531,"Stamina":0.991462135514999,"Wins":0.9996782140881895}},{"name":"Biwa Hayahide","jp":"ビワハヤヒデ","sex":"male","years":"1992–1994","starts":16,"wins":10,"top3":15,"g1_wins":3,"prize_log":11.311670598913656,"win_rate":0.5403366731387749,"top3_rate":0.8315163260163927,"avg_rel":0.04648828499931441,"last3f_rel":-1.026923076923077,"surf":{"turf":0.04648828499931441,"dirt":null},"dist":{"sprint":0.0,"mile":0.05397727272727273,"medium":0.05637254901960784,"long":0.025641025641025644},"surf_n":{"turf":16,"dirt":0},"dist_n":{"sprint":1,"mile":4,"medium":8,"long":3},"jockey":"岡部幸雄","jockey_rate":0.18668944630335743,"style":"Front Runner","stats_p":{"Speed":0.9961890320950215,"Power":0.838644476846498,"Stamina":0.9950073421439061,"Wins":0.9993262607471467}},{"name":"Contrail","jp":"コントレイル","sex":"male","years":"2019–2021","starts":9,"wins":7,"top3":9,"g1_wins":4,"prize_log":11.327224604756811,"win_rate":0.6055330658030601,"top3_rate":0.8165675161926217,"avg_rel":0.026455026455026454,"last3f_rel":-1.1222222222222225,"surf":{"turf":0.026455026455026454,"dirt":null},"dist":{"sprint":null,"mile":0.0,"medium":0.03968253968253968,"long":0.0},"surf_n":{"turf":9,"dirt":0},"dist_n":{"sprint":0,"mile":2,"medium":6,"long":1},"jockey":"福永祐一","jockey_rate":0.16363762709534557,"style":"Pace Chaser","stats_p":{"Speed":0.9977255496588324,"Power":0.9754336567952134,"Stamina":0.9954059156702328,"Wins":0.9998290512343506}},{"name":"Curren Chan","jp":"カレンチャン","sex":"female","years":"2009–2012","starts":16,"wins":9,"top3":13,"g1_wins":2,"prize_log":10.712351190405192,"win_rate":0.48770509419140645,"top3_rate":0.7262531681216559,"avg_rel":0.07711038961038962,"last3f_rel":-0.4312500000000008,"surf":{"turf":0.08163265306122448,"dirt":0.045454545454545456},"dist":{"sprint":0.07711038961038962,"mile":null,"medium":null,"long":null},"surf_n":{"turf":14,"dirt":2},"dist_n":{"sprint":16,"mile":0,"medium":0,"long":0},"jockey":"池添謙一","jockey_rate":0.09315585453839773,"style":"Pace Chaser","stats_p":{"Speed":0.9098610058124842,"Power":0.9144250590778823,"Stamina":0.1,"Wins":0.9985117401578762}},{"name":"Daitaku Helios","jp":"ダイタクヘリオス","sex":"male","years":"1989–1992","starts":35,"wins":10,"top3":17,"g1_wins":2,"prize_log":11.131972465357673,"win_rate":0.27016833656938744,"top3_rate":0.46838974195556476,"avg_rel":0.22812761468223655,"last3f_rel":0.17368421052631602,"surf":{"turf":0.23216345361674082,"dirt":0.09090909090909091},"dist":{"sprint":0.22357831710772888,"mile":0.1722929031752561,"medium":0.2999108734402852,"long":0.5095238095238095},"surf_n":{"turf":34,"dirt":1},"dist_n":{"sprint":15,"mile":14,"medium":4,"long":2},"jockey":"岸滋彦","jockey_rate":0.09379565160589015,"style":"Front Runner","stats_p":{"Speed":0.4588931008339651,"Power":0.33102720096535776,"Stamina":0.807908537864485,"Wins":0.9720850721504349}},{"name":"Daiwa Scarlet","jp":"ダイワスカーレット","sex":"female","years":"2006–2008","starts":12,"wins":8,"top3":12,"g1_wins":4,"prize_log":11.273010811640194,"win_rate":0.5510931193091149,"top3_rate":0.8532540129540974,"avg_rel":0.0259755291005291,"last3f_rel":-0.47916666666666724,"surf":{"turf":0.0259755291005291,"dirt":null},"dist":{"sprint":null,"mile":0.03555555555555555,"medium":0.0125,"long":0.03571428571428571},"surf_n":{"turf":12,"dirt":0},"dist_n":{"sprint":0,"mile":5,"medium":5,"long":2},"jockey":"安藤勝己","jockey_rate":0.21249613460428976,"style":"Front Runner","stats_p":{"Speed":0.9282587819054839,"Power":0.6480567147669566,"Stamina":0.9960562198447661,"Wins":0.999487153703052}},{"name":"Deep Impact","jp":"ディープインパクト","sex":"male","years":"2004–2006","starts":13,"wins":12,"top3":13,"g1_wins":7,"prize_log":11.887629601854528,"win_rate":0.7666497993522952,"top3_rate":0.8624256371444663,"avg_rel":0.005128205128205128,"last3f_rel":-1.5961538461538463,"surf":{"turf":0.005128205128205128,"dirt":null},"dist":{"sprint":null,"mile":null,"medium":0.0,"long":0.013333333333333332},"surf_n":{"turf":13,"dirt":0},"dist_n":{"sprint":0,"mile":0,"medium":8,"long":5},"jockey":"武豊","jockey_rate":0.23497313926742627,"style":"Late Surger","stats_p":{"Speed":0.9997270659590599,"Power":0.9975664940419328,"Stamina":0.9961191525068177,"Wins":0.9999899441902559}},{"name":"Duramente","jp":"ドゥラメンテ","sex":"male","years":"2014–2016","starts":8,"wins":5,"top3":8,"g1_wins":2,"prize_log":10.852471973580323,"win_rate":0.47876334451242925,"top3_rate":0.7998918358464965,"avg_rel":0.031676136363636365,"last3f_rel":-1.0312499999999991,"surf":{"turf":0.031676136363636365,"dirt":null},"dist":{"sprint":null,"mile":0.038181818181818185,"medium":0.020833333333333332,"long":null},"surf_n":{"turf":8,"dirt":0},"dist_n":{"sprint":0,"mile":5,"medium":3,"long":0},"jockey":"Ｍ．デム","jockey_rate":0.1267913821726318,"style":"Late Surger","stats_p":{"Speed":0.9962800101086682,"Power":0.9972447081301222,"Stamina":0.9960142647367317,"Wins":0.9993262607471467}},{"name":"El Condor Pasa","jp":"エルコンドルパサー","sex":"male","years":"1997–1998","starts":7,"wins":6,"top3":7,"g1_wins":2,"prize_log":10.534993344547491,"win_rate":0.6266396789636721,"top3_rate":0.7798810194311462,"avg_rel":0.017857142857142856,"last3f_rel":-2.0071428571428576,"surf":{"turf":0.03125,"dirt":0.0},"dist":{"sprint":0.0,"mile":0.025,"medium":0.0,"long":null},"surf_n":{"turf":4,"dirt":3},"dist_n":{"sprint":1,"mile":5,"medium":1,"long":0},"jockey":"的場均","jockey_rate":0.12038347865311126,"style":"Pace Chaser","stats_p":{"Speed":0.9999393479909022,"Power":0.99191512896576,"Stamina":0.9961401300608349,"Wins":0.9999497209512797}},{"name":"Fuji Kiseki","jp":"フジキセキ","sex":"male","years":"1994–1995","starts":4,"wins":4,"top3":4,"g1_wins":1,"prize_log":9.470085825734941,"win_rate":0.6094852556623888,"top3_rate":0.685544313473066,"avg_rel":0.0,"last3f_rel":-1.112499999999999,"surf":{"turf":0.0,"dirt":null},"dist":{"sprint":0.0,"mile":0.0,"medium":0.0,"long":null},"surf_n":{"turf":4,"dirt":0},"dist_n":{"sprint":1,"mile":2,"medium":1,"long":0},"jockey":"角田晃一","jockey_rate":0.12065589086568243,"style":"Pace Chaser","stats_p":{"Speed":0.9976244629770028,"Power":0.9050228769671678,"Stamina":0.9961401300608349,"Wins":1.0}},{"name":"Gentildonna","jp":"ジェンティルドンナ","sex":"female","years":"2011–2014","starts":17,"wins":9,"top3":13,"g1_wins":6,"prize_log":11.795258255490793,"win_rate":0.46331983948183614,"top3_rate":0.6899405097155731,"avg_rel":0.1160518547196748,"last3f_rel":-0.461764705882353,"surf":{"turf":0.1160518547196748,"dirt":null},"dist":{"sprint":null,"mile":0.04887820512820513,"medium":0.16796122994652407,"long":0.0},"surf_n":{"turf":17,"dirt":0},"dist_n":{"sprint":0,"mile":6,"medium":10,"long":1},"jockey":"岩田康誠","jockey_rate":0.14741069027715092,"style":"Pace Chaser","stats_p":{"Speed":0.9221127116502401,"Power":0.935351199155312,"Stamina":0.9758338577721838,"Wins":0.9981597868168334}},{"name":"Gold City","jp":"ゴールドシチー","sex":"male","years":"1986–1989","starts":20,"wins":3,"top3":10,"g1_wins":1,"prize_log":9.775028985632325,"win_rate":0.14201725172333574,"top3_rate":0.46951348670919396,"avg_rel":0.30644806581372735,"last3f_rel":-0.7214285714285721,"surf":{"turf":0.3371004863075633,"dirt":0.18383838383838383},"dist":{"sprint":0.18383838383838383,"mile":0.15151515151515152,"medium":0.40444919094804677,"long":0.3247549019607843},"surf_n":{"turf":16,"dirt":4},"dist_n":{"sprint":4,"mile":3,"medium":9,"long":4},"jockey":"本田優","jockey_rate":0.11402831404922156,"style":"Late Surger","stats_p":{"Speed":0.9795703816022239,"Power":0.8980542008145206,"Stamina":0.7954478707782673,"Wins":0.8511237367389008}},{"name":"Gold Ship","jp":"ゴールドシップ","sex":"male","years":"2011–2015","starts":27,"wins":13,"top3":18,"g1_wins":6,"prize_log":11.847808582467357,"win_rate":0.44221322632122406,"top3_rate":0.6266270064770487,"avg_rel":0.17888386123680242,"last3f_rel":-0.75,"surf":{"turf":0.17888386123680242,"dirt":null},"dist":{"sprint":null,"mile":0.020833333333333332,"medium":0.2854135243841126,"long":0.12014260249554369},"surf_n":{"turf":27,"dirt":0},"dist_n":{"sprint":0,"mile":4,"medium":12,"long":11},"jockey":"内田博幸","jockey_rate":0.12991485490787208,"style":"Late Surger","stats_p":{"Speed":0.9821683093252463,"Power":0.925255166172256,"Stamina":0.9532200545416405,"Wins":0.9967921966916385}},{"name":"Grass Wonder","jp":"グラスワンダー","sex":"male","years":"1997–2000","starts":15,"wins":9,"top3":10,"g1_wins":4,"prize_log":11.144258908179118,"win_rate":0.5147998216464846,"top3_rate":0.59993389968397,"avg_rel":0.15981230098877158,"last3f_rel":-0.7533333333333332,"surf":{"turf":0.15981230098877158,"dirt":null},"dist":{"sprint":0.11764705882352941,"mile":0.11538461538461538,"medium":0.25,"long":0.2124183006535948},"surf_n":{"turf":15,"dirt":0},"dist_n":{"sprint":4,"mile":5,"medium":2,"long":4},"jockey":"的場均","jockey_rate":0.10544647370924388,"style":"Late Surger","stats_p":{"Speed":0.9827748294162244,"Power":0.9143747800291618,"Stamina":0.9444514369624502,"Wins":0.9988737493086631}},{"name":"Hishi Amazon","jp":"ヒシアマゾン","sex":"female","years":"1993–1996","starts":20,"wins":10,"top3":15,"g1_wins":2,"prize_log":11.150288497724407,"win_rate":0.4463650778102923,"top3_rate":0.6869047910570201,"avg_rel":0.1262789294039294,"last3f_rel":-0.7449999999999999,"surf":{"turf":0.13475436600436602,"dirt":0.05},"dist":{"sprint":0.05625,"mile":0.14107142857142857,"medium":0.10506993006993007,"long":0.2515540015540016},"surf_n":{"turf":18,"dirt":2},"dist_n":{"sprint":4,"mile":5,"medium":8,"long":3},"jockey":"中舘英二","jockey_rate":0.10054304080064302,"style":"Pace Chaser","stats_p":{"Speed":0.9818246146070255,"Power":0.929408215596561,"Stamina":0.9775120620935599,"Wins":0.9968022525013827}},{"name":"Inari One","jp":"イナリワン","sex":"male","years":"1989–1990","starts":11,"wins":3,"top3":5,"g1_wins":3,"prize_log":10.60735209643727,"win_rate":0.233314056402623,"top3_rate":0.4142007281651044,"avg_rel":0.29243256743256746,"last3f_rel":-1.6499999999999986,"surf":{"turf":0.29243256743256746,"dirt":null},"dist":{"sprint":null,"mile":0.14285714285714285,"medium":0.36144688644688644,"long":0.25333333333333335},"surf_n":{"turf":11,"dirt":0},"dist_n":{"sprint":0,"mile":1,"medium":5,"long":5},"jockey":"柴田政人","jockey_rate":0.15646094995414772,"style":"Late Surger","stats_p":{"Speed":0.9997877179681577,"Power":0.8527628337271859,"Stamina":0.8818753933291378,"Wins":0.9688068781738649}},{"name":"Jungle Pocket","jp":"ジャングルポケット","sex":"male","years":"2000–2002","starts":13,"wins":5,"top3":10,"g1_wins":2,"prize_log":11.162329151523377,"win_rate":0.3291497993522951,"top3_rate":0.6749256371444663,"avg_rel":0.1250805378633433,"last3f_rel":-0.9153846153846147,"surf":{"turf":0.1250805378633433,"dirt":null},"dist":{"sprint":null,"mile":0.0,"medium":0.12087046939988116,"long":0.22520604395604396},"surf_n":{"turf":13,"dirt":0},"dist_n":{"sprint":0,"mile":3,"medium":6,"long":4},"jockey":"角田晃一","jockey_rate":0.12594527185191032,"style":"Late Surger","stats_p":{"Speed":0.9931362143037655,"Power":0.9851174015787622,"Stamina":0.9721418082651563,"Wins":0.9907587108451908}},{"name":"King Halo","jp":"キングヘイロー","sex":"male","years":"1997–2000","starts":27,"wins":6,"top3":14,"g1_wins":1,"prize_log":10.820330132114325,"win_rate":0.20887989298789073,"top3_rate":0.49329367314371536,"avg_rel":0.27535127968134504,"last3f_rel":-0.36851851851851913,"surf":{"turf":0.2551724827460122,"dirt":0.8},"dist":{"sprint":0.3618137254901961,"mile":0.23118972530737236,"medium":0.2873744515288633,"long":0.26111111111111107},"surf_n":{"turf":26,"dirt":1},"dist_n":{"sprint":5,"mile":11,"medium":8,"long":3},"jockey":"福永祐一","jockey_rate":0.11470254377581875,"style":"Late Surger","stats_p":{"Speed":0.8809906494819307,"Power":0.8430790889436371,"Stamina":0.9065449968533669,"Wins":0.9450952787973251}},{"name":"Kitasan Black","jp":"キタサンブラック","sex":"male","years":"2015–2017","starts":20,"wins":12,"top3":18,"g1_wins":7,"prize_log":12.142521903045266,"win_rate":0.5333215995494227,"top3_rate":0.8173395736657156,"avg_rel":0.1128781512605042,"last3f_rel":-0.19249999999999973,"surf":{"turf":0.1128781512605042,"dirt":null},"dist":{"sprint":null,"mile":0.0,"medium":0.17146358543417364,"long":0.03333333333333333},"surf_n":{"turf":20,"dirt":0},"dist_n":{"sprint":0,"mile":2,"medium":12,"long":6},"jockey":"武豊","jockey_rate":0.11856091745944189,"style":"Front Runner","stats_p":{"Speed":0.7669244377053324,"Power":0.544944441651164,"Stamina":0.9829872036920495,"Wins":0.9988737493086631}},{"name":"Manhattan Cafe","jp":"マンハッタンカフェ","sex":"male","years":"2001–2002","starts":11,"wins":6,"top3":7,"g1_wins":3,"prize_log":10.864453326400238,"win_rate":0.4475997706883373,"top3_rate":0.5570578710222472,"avg_rel":0.19567099567099566,"last3f_rel":-0.5409090909090911,"surf":{"turf":0.19567099567099566,"dirt":null},"dist":{"sprint":null,"mile":0.0,"medium":0.3595238095238095,"long":0.11904761904761905},"surf_n":{"turf":11,"dirt":0},"dist_n":{"sprint":0,"mile":1,"medium":4,"long":6},"jockey":"蛯名正義","jockey_rate":0.12910204881020168,"style":"Late Surger","stats_p":{"Speed":0.9470710133939854,"Power":0.9615566393483835,"Stamina":0.9490664988462345,"Wins":0.9982804565337624}},{"name":"Matikanefukukitaru","jp":"マチカネフクキタル","sex":"male","years":"1996–2000","starts":22,"wins":6,"top3":11,"g1_wins":1,"prize_log":10.519364844271408,"win_rate":0.25065587158546887,"top3_rate":0.47195240777245845,"avg_rel":0.3179345906618634,"last3f_rel":-0.2613636363636367,"surf":{"turf":0.3413947163947164,"dirt":0.08333333333333333},"dist":{"sprint":0.16666666666666666,"mile":0.17264957264957267,"medium":0.3705451955451955,"long":0.4484848484848485},"surf_n":{"turf":20,"dirt":2},"dist_n":{"sprint":1,"mile":6,"medium":12,"long":3},"jockey":"南井克巳","jockey_rate":0.11504224666193844,"style":"Late Surger","stats_p":{"Speed":0.8178519080111195,"Power":0.8158278445371814,"Stamina":0.7853786448500105,"Wins":0.9688068781738649}},{"name":"Mayano Top Gun","jp":"マヤノトップガン","sex":"male","years":"1995–1997","starts":21,"wins":8,"top3":17,"g1_wins":4,"prize_log":11.302698138922565,"win_rate":0.3444331995681968,"top3_rate":0.7416170914296442,"avg_rel":0.12628132449561022,"last3f_rel":-0.7190476190476185,"surf":{"turf":0.11370246816675388,"dirt":0.15143903715332288},"dist":{"sprint":0.1766788766788767,"mile":0.0,"medium":0.12541971916971917,"long":0.1199023199023199},"surf_n":{"turf":14,"dirt":7},"dist_n":{"sprint":6,"mile":2,"medium":6,"long":7},"jockey":"田原成貴","jockey_rate":0.12008811865883315,"style":"Pace Chaser","stats_p":{"Speed":0.9792165782158201,"Power":0.6605058072301272,"Stamina":0.9840780365009439,"Wins":0.990668208557494}},{"name":"Meisho Doto","jp":"メイショウドトウ","sex":"male","years":"1999–2001","starts":27,"wins":10,"top3":20,"g1_wins":1,"prize_log":11.431003659564547,"win_rate":0.3422132263212241,"top3_rate":0.6932936731437154,"avg_rel":0.16024078801856578,"last3f_rel":-0.5166666666666678,"surf":{"turf":0.15921326148598874,"dirt":0.16476190476190475},"dist":{"sprint":null,"mile":0.2321428571428571,"medium":0.13139717425431713,"long":0.12595959595959597},"surf_n":{"turf":22,"dirt":5},"dist_n":{"sprint":0,"mile":8,"medium":14,"long":5},"jockey":"安田康彦","jockey_rate":0.08383506080432777,"style":"Pace Chaser","stats_p":{"Speed":0.9405913570887036,"Power":0.7375735331087536,"Stamina":0.9824627648416194,"Wins":0.9894916788174368}},{"name":"Mejiro McQueen","jp":"メジロマックイーン","sex":"male","years":"1990–1993","starts":21,"wins":12,"top3":19,"g1_wins":4,"prize_log":11.51103367666661,"win_rate":0.5110998662348635,"top3_rate":0.8249504247629775,"avg_rel":0.09193121693121692,"last3f_rel":-1.025,"surf":{"turf":0.10108024691358025,"dirt":0.037037037037037035},"dist":{"sprint":null,"mile":0.037037037037037035,"medium":0.15515873015873013,"long":0.033482142857142856},"surf_n":{"turf":18,"dirt":3},"dist_n":{"sprint":0,"mile":3,"medium":10,"long":8},"jockey":"武豊","jockey_rate":0.14087691999852558,"style":"Front Runner","stats_p":{"Speed":0.9961182714177407,"Power":0.6736789179948716,"Stamina":0.9878959513320746,"Wins":0.9985217959676203}},{"name":"Mejiro Ryan","jp":"メジロライアン","sex":"male","years":"1989–1992","starts":19,"wins":7,"top3":14,"g1_wins":1,"prize_log":10.793311098195112,"win_rate":0.33029076316530553,"top3_rate":0.6726731906505209,"avg_rel":0.18070544007076514,"last3f_rel":-0.707692307692308,"surf":{"turf":0.18070544007076514,"dirt":null},"dist":{"sprint":0.37142857142857144,"mile":0.03333333333333333,"medium":0.13315826330532216,"long":0.23077030812324928},"surf_n":{"turf":19,"dirt":0},"dist_n":{"sprint":3,"mile":3,"medium":8,"long":5},"jockey":"横山典弘","jockey_rate":0.12373743187349759,"style":"Late Surger","stats_p":{"Speed":0.9779732120293151,"Power":0.931318819447936,"Stamina":0.9686595342983009,"Wins":0.9893408416712756}},{"name":"Mihono Bourbon","jp":"ミホノブルボン","sex":"male","years":"1991–1992","starts":8,"wins":7,"top3":8,"g1_wins":3,"prize_log":10.685812511742123,"win_rate":0.6605815263306111,"top3_rate":0.7998918358464965,"avg_rel":0.007352941176470588,"last3f_rel":-1.3166666666666664,"surf":{"turf":0.007352941176470588,"dirt":null},"dist":{"sprint":0.0,"mile":0.0,"medium":0.0,"long":0.058823529411764705},"surf_n":{"turf":8,"dirt":0},"dist_n":{"sprint":1,"mile":3,"medium":3,"long":1},"jockey":"小島貞博","jockey_rate":0.1382762946899393,"style":"Front Runner","stats_p":{"Speed":0.9990396765226182,"Power":0.805430137261803,"Stamina":0.9960981749528005,"Wins":0.9999698325707678}},{"name":"Narita Brian","jp":"ナリタブライアン","sex":"male","years":"1993–1996","starts":21,"wins":12,"top3":16,"g1_wins":5,"prize_log":11.458923241587545,"win_rate":0.5110998662348635,"top3_rate":0.6999504247629775,"avg_rel":0.1277778438492724,"last3f_rel":-1.0095238095238106,"surf":{"turf":0.1277778438492724,"dirt":null},"dist":{"sprint":0.23214285714285712,"mile":0.0,"medium":0.23664529914529914,"long":0.05656565656565656},"surf_n":{"turf":21,"dirt":0},"dist_n":{"sprint":5,"mile":5,"medium":5,"long":6},"jockey":"南井克巳","jockey_rate":0.13842835652116342,"style":"Pace Chaser","stats_p":{"Speed":0.9957846853677028,"Power":0.8736789179948715,"Stamina":0.9795888399412629,"Wins":0.9985217959676203}},{"name":"Narita Top Road","jp":"ナリタトップロード","sex":"male","years":"1998–2002","starts":30,"wins":8,"top3":22,"g1_wins":1,"prize_log":11.502998353847481,"win_rate":0.25049687241323404,"top3_rate":0.6908730361912564,"avg_rel":0.1995961391549627,"last3f_rel":-0.65344827586207,"surf":{"turf":0.1995961391549627,"dirt":null},"dist":{"sprint":null,"mile":0.0,"medium":0.17050628149244068,"long":0.25743978243978244},"surf_n":{"turf":30,"dirt":0},"dist_n":{"sprint":0,"mile":1,"medium":17,"long":12},"jockey":"渡辺薫彦","jockey_rate":0.07687531676989354,"style":"Late Surger","stats_p":{"Speed":0.970058124842052,"Power":0.9153904168133139,"Stamina":0.9532200545416405,"Wins":0.9675197345266228}},{"name":"Nice Nature","jp":"ナイスネイチャ","sex":"male","years":"1990–1996","starts":41,"wins":7,"top3":21,"g1_wins":0,"prize_log":11.033595278284233,"win_rate":0.16514538158265277,"top3_rate":0.49542750441616956,"avg_rel":0.2785784496867711,"last3f_rel":-0.24166666666666642,"surf":{"turf":0.28554291092894035,"dirt":0.0},"dist":{"sprint":0.05,"mile":0.17859477124183007,"medium":0.3286816941228706,"long":0.2990642690642691},"surf_n":{"turf":40,"dirt":1},"dist_n":{"sprint":2,"mile":8,"medium":21,"long":10},"jockey":"松永昌博","jockey_rate":0.09502903726790037,"style":"Late Surger","stats_p":{"Speed":0.8035784685367703,"Power":0.9069234250087989,"Stamina":0.8700860079714705,"Wins":0.8946151138820454}},{"name":"Oguri Cap","jp":"オグリキャップ","sex":"male","years":"1988–1990","starts":20,"wins":12,"top3":17,"g1_wins":4,"prize_log":11.394490967158449,"win_rate":0.5333215995494227,"top3_rate":0.7738613127961504,"avg_rel":0.08858561373267256,"last3f_rel":-0.49374999999999947,"surf":{"turf":0.08858561373267256,"dirt":null},"dist":{"sprint":null,"mile":0.0,"medium":0.1368223279987986,"long":0.08888888888888889},"surf_n":{"turf":20,"dirt":0},"dist_n":{"sprint":0,"mile":6,"medium":11,"long":3},"jockey":"南井克巳","jockey_rate":0.15101077293166382,"style":"Late Surger","stats_p":{"Speed":0.9332726813242356,"Power":0.969571119714415,"Stamina":0.9828613383679463,"Wins":0.9988737493086631}},{"name":"Orfevre","jp":"オルフェーヴル","sex":"male","years":"2010–2013","starts":17,"wins":10,"top3":15,"g1_wins":6,"prize_log":11.808645645101656,"win_rate":0.5133198394818361,"top3_rate":0.7899405097155731,"avg_rel":0.10446138348387483,"last3f_rel":-1.3205882352941183,"surf":{"turf":0.10446138348387483,"dirt":null},"dist":{"sprint":0.6428571428571429,"mile":0.07826839826839826,"medium":0.010416666666666666,"long":0.1358288770053476},"surf_n":{"turf":17,"dirt":0},"dist_n":{"sprint":1,"mile":5,"medium":6,"long":5},"jockey":"池添謙一","jockey_rate":0.09636138619351964,"style":"End Closer","stats_p":{"Speed":0.999090219863533,"Power":0.9956558901905576,"Stamina":0.9923851478917558,"Wins":0.9988536376891749}},{"name":"Rice Shower","jp":"ライスシャワー","sex":"male","years":"1991–1995","starts":25,"wins":6,"top3":13,"g1_wins":3,"prize_log":11.10777130851159,"win_rate":0.22379988534416864,"top3_rate":0.49281464979683787,"avg_rel":0.3069880838116132,"last3f_rel":-0.28636363636363754,"surf":{"turf":0.3069880838116132,"dirt":null},"dist":{"sprint":0.38461538461538464,"mile":0.11538461538461539,"medium":0.4238180120533062,"long":0.20127039627039628},"surf_n":{"turf":25,"dirt":0},"dist_n":{"sprint":2,"mile":2,"medium":11,"long":10},"jockey":"的場均","jockey_rate":0.12218404766054825,"style":"Pace Chaser","stats_p":{"Speed":0.8339449077584028,"Power":0.4777917441802001,"Stamina":0.871071953010279,"Wins":0.9570918598220122}},{"name":"Sakura Bakushin O","jp":"サクラバクシンオー","sex":"male","years":"1992–1994","starts":21,"wins":11,"top3":14,"g1_wins":2,"prize_log":10.850311369165999,"win_rate":0.4694331995681968,"top3_rate":0.6166170914296442,"avg_rel":0.16704406704406705,"last3f_rel":-0.11666666666666681,"surf":{"turf":0.1753962703962704,"dirt":0.0},"dist":{"sprint":0.027777777777777776,"mile":0.35273245273245274,"medium":null,"long":null},"surf_n":{"turf":20,"dirt":1},"dist_n":{"sprint":12,"mile":9,"medium":0,"long":0},"jockey":"小島太","jockey_rate":0.11377890477876118,"style":"Front Runner","stats_p":{"Speed":0.7064746019711903,"Power":0.3438483583890593,"Stamina":0.1,"Wins":0.9981396751973453}},{"name":"Satono Crown","jp":"サトノクラウン","sex":"male","years":"2014–2018","starts":17,"wins":6,"top3":8,"g1_wins":1,"prize_log":10.791473455615298,"win_rate":0.31331983948183606,"top3_rate":0.439940509715573,"avg_rel":0.34186439281594994,"last3f_rel":-0.39999999999999986,"surf":{"turf":0.34186439281594994,"dirt":null},"dist":{"sprint":null,"mile":0.0,"medium":0.3579781912765106,"long":0.8},"surf_n":{"turf":17,"dirt":0},"dist_n":{"sprint":0,"mile":2,"medium":14,"long":1},"jockey":"Ｍ．デム","jockey_rate":0.1661004875741982,"style":"Late Surger","stats_p":{"Speed":0.896487237806419,"Power":0.7884860978430288,"Stamina":0.7839941262848752,"Wins":0.9879129166876163}},{"name":"Satono Diamond","jp":"サトノダイヤモンド","sex":"male","years":"2015–2018","starts":16,"wins":8,"top3":12,"g1_wins":2,"prize_log":11.368054594216943,"win_rate":0.43507351524403803,"top3_rate":0.6736215891742874,"avg_rel":0.1251720399698341,"last3f_rel":-0.8156250000000003,"surf":{"turf":0.1251720399698341,"dirt":null},"dist":{"sprint":null,"mile":0.0,"medium":0.15444193061840122,"long":0.09166666666666666},"surf_n":{"turf":16,"dirt":0},"dist_n":{"sprint":0,"mile":1,"medium":10,"long":5},"jockey":"ルメール","jockey_rate":0.21378844653627893,"style":"Late Surger","stats_p":{"Speed":0.9879807935304523,"Power":0.96591080496757,"Stamina":0.9804908747640025,"Wins":0.9968022525013827}},{"name":"Seiun Sky","jp":"セイウンスカイ","sex":"male","years":"1998–2001","starts":13,"wins":7,"top3":9,"g1_wins":2,"prize_log":11.019107717145236,"win_rate":0.4541497993522951,"top3_rate":0.6124256371444663,"avg_rel":0.1455093925682161,"last3f_rel":0.34230769230769253,"surf":{"turf":0.1455093925682161,"dirt":null},"dist":{"sprint":null,"mile":0.0,"medium":0.07282913165266106,"long":0.27636363636363637},"surf_n":{"turf":13,"dirt":0},"dist_n":{"sprint":0,"mile":1,"medium":7,"long":5},"jockey":"横山典弘","jockey_rate":0.12300335845665998,"style":"Front Runner","stats_p":{"Speed":0.3330098559514784,"Power":0.5838805369802403,"Stamina":0.97346339416824,"Wins":0.9982100658655538}},{"name":"Silence Suzuka","jp":"サイレンススズカ","sex":"male","years":"1997–1998","starts":15,"wins":9,"top3":10,"g1_wins":1,"prize_log":10.727649837521176,"win_rate":0.5147998216464846,"top3_rate":0.59993389968397,"avg_rel":0.2196882855706385,"last3f_rel":-0.04642857142857285,"surf":{"turf":0.2196882855706385,"dirt":null},"dist":{"sprint":null,"mile":0.1372549019607843,"medium":0.27464387464387463,"long":null},"surf_n":{"turf":15,"dirt":0},"dist_n":{"sprint":0,"mile":6,"medium":9,"long":0},"jockey":"上村洋行","jockey_rate":0.14633787173526988,"style":"Front Runner","stats_p":{"Speed":0.6465908516552944,"Power":0.29258384031374124,"Stamina":0.910404866792532,"Wins":0.9988737493086631}},{"name":"Special Week","jp":"スペシャルウィーク","sex":"male","years":"1997–1999","starts":17,"wins":10,"top3":16,"g1_wins":4,"prize_log":11.601515844678664,"win_rate":0.5133198394818361,"top3_rate":0.839940509715573,"avg_rel":0.07200998252036314,"last3f_rel":-1.2029411764705884,"surf":{"turf":0.07200998252036314,"dirt":null},"dist":{"sprint":null,"mile":0.022222222222222223,"medium":0.10180799592564298,"long":0.03485576923076923},"surf_n":{"turf":17,"dirt":0},"dist_n":{"sprint":0,"mile":3,"medium":10,"long":4},"jockey":"武豊","jockey_rate":0.21695139801651847,"style":"Late Surger","stats_p":{"Speed":0.998473591104372,"Power":0.9575343154507516,"Stamina":0.9907908537864485,"Wins":0.9988536376891749}},{"name":"Super Creek","jp":"スーパークリーク","sex":"male","years":"1987–1990","starts":16,"wins":8,"top3":12,"g1_wins":3,"prize_log":10.926136302397198,"win_rate":0.43507351524403803,"top3_rate":0.6736215891742874,"avg_rel":0.16041666666666665,"last3f_rel":-0.875,"surf":{"turf":0.16041666666666665,"dirt":null},"dist":{"sprint":null,"mile":null,"medium":0.125,"long":0.26666666666666666},"surf_n":{"turf":16,"dirt":0},"dist_n":{"sprint":0,"mile":0,"medium":12,"long":4},"jockey":"武豊","jockey_rate":0.16191353831165373,"style":"Pace Chaser","stats_p":{"Speed":0.9913065453626485,"Power":0.9040273518025039,"Stamina":0.9727711348856724,"Wins":0.9968022525013827}},{"name":"Symboli Kris S","jp":"シンボリクリスエス","sex":"male","years":"2001–2003","starts":15,"wins":8,"top3":14,"g1_wins":4,"prize_log":11.497541739928486,"win_rate":0.45924426609092905,"top3_rate":0.8221561219061922,"avg_rel":0.06022624434389141,"last3f_rel":-0.9933333333333323,"surf":{"turf":0.06022624434389141,"dirt":null},"dist":{"sprint":null,"mile":0.07008547008547009,"medium":0.06931372549019607,"long":0.0},"surf_n":{"turf":15,"dirt":0},"dist_n":{"sprint":0,"mile":3,"medium":10,"long":2},"jockey":"岡部幸雄","jockey_rate":0.16837699737396453,"style":"Late Surger","stats_p":{"Speed":0.9953904473085671,"Power":0.9942480768263865,"Stamina":0.994482903293476,"Wins":0.9981798984363216}},{"name":"T.M. Opera O","jp":"テイエムオペラオー","sex":"male","years":"1998–2001","starts":26,"wins":14,"top3":23,"g1_wins":7,"prize_log":12.12007838746331,"win_rate":0.4919447168840249,"top3_rate":0.8206486273900504,"avg_rel":0.06702883592023863,"last3f_rel":-0.855769230769233,"surf":{"turf":0.06428123891359185,"dirt":0.1},"dist":{"sprint":0.2,"mile":0.045454545454545456,"medium":0.05442063383239854,"long":0.07944139194139194},"surf_n":{"turf":24,"dirt":2},"dist_n":{"sprint":1,"mile":2,"medium":15,"long":8},"jockey":"和田竜二","jockey_rate":0.08392801278131379,"style":"Pace Chaser","stats_p":{"Speed":0.9904877432398281,"Power":0.9690180501784906,"Stamina":0.9936018460247535,"Wins":0.9982100658655538}},{"name":"Taiki Shuttle","jp":"タイキシャトル","sex":"male","years":"1997–1998","starts":12,"wins":10,"top3":12,"g1_wins":4,"prize_log":11.027597008102756,"win_rate":0.6844264526424482,"top3_rate":0.8532540129540974,"avg_rel":0.018315018315018316,"last3f_rel":-0.9625000000000016,"surf":{"turf":0.02442002442002442,"dirt":0.0},"dist":{"sprint":0.03663003663003663,"mile":0.0,"medium":null,"long":null},"surf_n":{"turf":9,"dirt":3},"dist_n":{"sprint":6,"mile":6,"medium":0,"long":0},"jockey":"岡部幸雄","jockey_rate":0.18602868115848326,"style":"Front Runner","stats_p":{"Speed":0.9946525145312105,"Power":0.868560510835135,"Stamina":0.1,"Wins":0.9998893860928151}},{"name":"Tamamo Cross","jp":"タマモクロス","sex":"male","years":"1987–1988","starts":18,"wins":9,"top3":14,"g1_wins":3,"prize_log":10.798922302530906,"win_rate":0.4412569899827011,"top3_rate":0.7047052473481648,"avg_rel":0.19164122914122916,"last3f_rel":-0.5833333333333357,"surf":{"turf":0.15224358974358973,"dirt":0.2704365079365079},"dist":{"sprint":null,"mile":0.2995238095238095,"medium":0.2076210826210826,"long":0.020833333333333332},"surf_n":{"turf":12,"dirt":6},"dist_n":{"sprint":0,"mile":5,"medium":9,"long":4},"jockey":"南井克巳","jockey_rate":0.14235922497904505,"style":"Pace Chaser","stats_p":{"Speed":0.9572201162496841,"Power":0.9266529237266831,"Stamina":0.9763582966226138,"Wins":0.9968022525013827}},{"name":"Tokai Teio","jp":"トウカイテイオー","sex":"male","years":"1990–1993","starts":12,"wins":9,"top3":9,"g1_wins":4,"prize_log":11.009919190256369,"win_rate":0.6177597859757815,"top3_rate":0.6532540129540974,"avg_rel":0.11060834590246356,"last3f_rel":-0.8000000000000007,"surf":{"turf":0.11060834590246356,"dirt":null},"dist":{"sprint":null,"mile":0.0,"medium":0.04411764705882353,"long":0.3247863247863248},"surf_n":{"turf":12,"dirt":0},"dist_n":{"sprint":0,"mile":1,"medium":8,"long":3},"jockey":"安田隆行","jockey_rate":0.15632174766454066,"style":"Pace Chaser","stats_p":{"Speed":0.9868486226939601,"Power":0.7690582734174669,"Stamina":0.9842248793790644,"Wins":0.9997988838051184}},{"name":"Twin Turbo","jp":"ツインターボ","sex":"male","years":"1991–1995","starts":22,"wins":5,"top3":7,"g1_wins":0,"prize_log":9.820051594294094,"win_rate":0.21065587158546886,"top3_rate":0.3119524077724585,"avg_rel":0.4659274548980431,"last3f_rel":1.2886363636363638,"surf":{"turf":0.4881144765598547,"dirt":0.0},"dist":{"sprint":null,"mile":0.34615384615384615,"medium":0.42081447963800905,"long":0.8511904761904763},"surf_n":{"turf":21,"dirt":1},"dist_n":{"sprint":0,"mile":4,"medium":15,"long":3},"jockey":"中舘英二","jockey_rate":0.08324799425072155,"style":"Front Runner","stats_p":{"Speed":0.03574425069497094,"Power":0.03711599376539796,"Stamina":0.6233480176211453,"Wins":0.9507768113027302}},{"name":"Verxina","jp":"ヴィルシーナ","sex":"female","years":"2011–2014","starts":21,"wins":5,"top3":12,"g1_wins":2,"prize_log":10.73814514600535,"win_rate":0.21943319956819674,"top3_rate":0.5332837580963109,"avg_rel":0.29047047723518316,"last3f_rel":0.11904761904761871,"surf":{"turf":0.29047047723518316,"dirt":null},"dist":{"sprint":0.8333333333333334,"mile":0.17479470420646892,"medium":0.28267276840806255,"long":0.8666666666666667},"surf_n":{"turf":21,"dirt":0},"dist_n":{"sprint":1,"mile":9,"medium":10,"long":1},"jockey":"内田博幸","jockey_rate":0.1339442801815591,"style":"Front Runner","stats_p":{"Speed":0.5038665655799849,"Power":0.393302830710443,"Stamina":0.8498007132368366,"Wins":0.9562873950424858}},{"name":"Vodka","jp":"ウオッカ","sex":"female","years":"2006–2009","starts":22,"wins":10,"top3":18,"g1_wins":7,"prize_log":11.77904114560726,"win_rate":0.4106558715854689,"top3_rate":0.7519524077724584,"avg_rel":0.11015087853323148,"last3f_rel":-0.7181818181818177,"surf":{"turf":0.11015087853323148,"dirt":null},"dist":{"sprint":null,"mile":0.035597572362278236,"medium":0.14242919389978212,"long":0.7142857142857143},"surf_n":{"turf":22,"dirt":0},"dist_n":{"sprint":0,"mile":12,"medium":9,"long":1},"jockey":"四位洋文","jockey_rate":0.13859206163839516,"style":"Pace Chaser","stats_p":{"Speed":0.9790952741976244,"Power":0.9623409925084218,"Stamina":0.9590727921124397,"Wins":0.9962391271557142}},{"name":"Winning Ticket","jp":"ウイニングチケット","sex":"male","years":"1992–1994","starts":14,"wins":6,"top3":9,"g1_wins":1,"prize_log":10.523483226460263,"win_rate":0.36861157586098364,"top3_rate":0.57640059966538,"avg_rel":0.1831355619170745,"last3f_rel":-0.8785714285714283,"surf":{"turf":0.1831355619170745,"dirt":null},"dist":{"sprint":0.3076923076923077,"mile":0.0,"medium":0.1369327731092437,"long":0.44343891402714936},"surf_n":{"turf":14,"dirt":0},"dist_n":{"sprint":1,"mile":1,"medium":10,"long":2},"jockey":"柴田政人","jockey_rate":0.15438934704481094,"style":"Pace Chaser","stats_p":{"Speed":0.9914076320444781,"Power":0.8038513751319825,"Stamina":0.9624711558632264,"Wins":0.9944592488310121}},{"name":"Zenno Rob Roy","jp":"ゼンノロブロイ","sex":"male","years":"2003–2005","starts":19,"wins":7,"top3":16,"g1_wins":3,"prize_log":11.622333976426606,"win_rate":0.33029076316530553,"top3_rate":0.7635822815596118,"avg_rel":0.09928801848306493,"last3f_rel":-0.6394736842105255,"surf":{"turf":0.09928801848306493,"dirt":null},"dist":{"sprint":null,"mile":0.0,"medium":0.07714752567693745,"long":0.1601170071758307},"surf_n":{"turf":19,"dirt":0},"dist_n":{"sprint":0,"mile":1,"medium":12,"long":6},"jockey":"横山典弘","jockey_rate":0.16869103575008457,"style":"Pace Chaser","stats_p":{"Speed":0.9677533484963357,"Power":0.969440394187742,"Stamina":0.9874764002517307,"Wins":0.9893408416712756}}]};
+// ===== model logic (shared by page and node test) =====
+const CATS = { sprint: [1000, 1400], mile: [1401, 1800], medium: [1801, 2400], long: [2401, 3600] };
+function distcat(d) { return d <= 1400 ? "sprint" : d <= 1800 ? "mile" : d <= 2400 ? "medium" : "long"; }
+
+// odhad vhodnosti: vlastný priemer koňa + empirická penalizácia za neznámy povrch/vzdialenosť,
+// pri malom počte štartov (n) sa výsledok "zmieša" s týmto odhadom (k = 2 štarty)
+const SHRINK_K = 2;
+function aptEst(M, p, kind, key) {
+  const avg = kind === "surf" ? p.surf[key] : p.dist[key];
+  const n = kind === "surf" ? p.surf_n[key] : p.dist_n[key];
+  const prior = p.avg_rel + (kind === "surf" ? M.pen_surf[key] : M.pen_dist[key]);
+  if (!n) return { v: prior, n: 0 };
+  return { v: (n * avg + SHRINK_K * prior) / (n + SHRINK_K), n };
+}
+function aptLetter(v) { for (const [t, g] of [[0.15, "A"], [0.25, "B"], [0.35, "C"], [0.45, "D"], [0.55, "E"], [0.7, "F"]]) if (v < t) return g; return "G"; }
+
+function horseFeats(M, p, race, gate, n) {
+  const sex = p.sex;
+  const surf = aptEst(M, p, "surf", race.surface).v;
+  const dist = aptEst(M, p, "dist", distcat(race.distance)).v;
+  return {
+    h_starts_log: Math.log1p(p.starts), h_win_rate: p.win_rate, h_top3_rate: p.top3_rate,
+    h_prize_log: p.prize_log, h_avg_rel_place_5: p.avg_rel, h_avg_last3f_rel_5: p.last3f_rel,
+    h_surface_avg_rel: surf, h_distcat_avg_rel: dist, j_win_rate: p.jockey_rate,
+    age: 4, is_female: sex === "female" ? 1 : 0, is_gelding: sex === "gelding" ? 1 : 0,
+    weight_carried: sex === "female" ? 55 : 57,
+    horse_no_rel: gate / n, field_size: n, distance_km: race.distance / 1000,
+    is_turf: race.surface === "turf" ? 1 : 0,
+  };
+}
+
+function pctRank(vals) { // pandas rank(pct=True), average ties
+  const n = vals.length;
+  return vals.map(v => {
+    let less = 0, eq = 0;
+    for (const w of vals) { if (w < v) less++; else if (w === v) eq++; }
+    return (less + (eq + 1) / 2) / n;
+  });
+}
+
+function predictRaw(M, field, race) { // field: [{p, gate}]
+  const n = field.length;
+  const rows = field.map(f => horseFeats(M, f.p, race, f.gate, n));
+  for (const r of rows) for (const k of M.horse) if (r[k] === null || r[k] === undefined || Number.isNaN(r[k])) r[k] = M.medians[k];
+  for (const c of M.relf) {
+    const v = rows.map(r => r[c]);
+    const rk = pctRank(v), mean = v.reduce((a, b) => a + b, 0) / n;
+    rows.forEach((r, i) => { r[c + "_rank"] = rk[i]; r[c + "_diff"] = r[c] - mean; });
+  }
+  return rows.map(r => {
+    const z = M.feats.map(k => (r[k] - M.mean[k]) / M.std[k]);
+    const logit = M.coef.map((w, j) => M.intercept[j] + w.reduce((s, wk, i) => s + wk * z[i], 0));
+    const mx = Math.max(...logit), e = logit.map(l => Math.exp(l - mx)), s = e.reduce((a, b) => a + b, 0);
+    return e.map(x => x / s);
+  });
+}
+
+function sinkhorn(P, iters = 60) { // rows -> 1, cols -> 1,1,1,n-3
+  const n = P.length;
+  let Q = P.map(r => r.map(x => x + 1e-9));
+  const target = [1, 1, 1, Math.max(n - 3, 1e-9)];
+  for (let t = 0; t < iters; t++) {
+    Q = Q.map(r => { const s = r.reduce((a, b) => a + b, 0); return r.map(x => x / s); });
+    const cs = [0, 1, 2, 3].map(j => Q.reduce((a, r) => a + r[j], 0));
+    Q = Q.map(r => r.map((x, j) => x * target[j] / cs[j]));
+  }
+  return Q.map(r => { const s = r.reduce((a, b) => a + b, 0); return r.map(x => x / s); });
+}
+
+function predict(M, field, race) {
+  const raw = predictRaw(M, field, race);
+  return field.length >= 3 ? sinkhorn(raw) : raw;   // od 3 koní (pri menej sa dostih nedá spustiť)
+}
+
+// seeded RNG
+function rng(seed) { let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+
+// Spoločné rozdelenie trojice (1., 2., 3.) tak, aby sedeli VŠETKY šance modelu:
+// váha trojice = u1[a]·u2[b]·u3[c], faktory u ladíme (iterative proportional fitting), kým
+// pravdepodobnosť "kôň i je k-ty" v simulácii = P[i][k] z modelu.
+function buildJoint(P, iters = 40) {
+  const n = P.length, u = P.map(r => r.slice(0, 3)), tri = [];
+  for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) if (b !== a) for (let c = 0; c < n; c++) if (c !== a && c !== b) tri.push(a, b, c);
+  const T = tri.length / 3, w = new Float64Array(T);
+  for (let it = 0; it < iters; it++) {
+    const m = Array.from({ length: n }, () => [0, 0, 0]); let tot = 0;
+    for (let t = 0; t < T; t++) { const a = tri[3 * t], b = tri[3 * t + 1], c = tri[3 * t + 2]; w[t] = u[a][0] * u[b][1] * u[c][2]; tot += w[t]; }
+    for (let t = 0; t < T; t++) { const x = w[t] / tot; m[tri[3 * t]][0] += x; m[tri[3 * t + 1]][1] += x; m[tri[3 * t + 2]][2] += x; }
+    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) if (m[i][k] > 0) u[i][k] *= P[i][k] / m[i][k];
+  }
+  const cum = new Float64Array(T); let acc = 0;
+  for (let t = 0; t < T; t++) { const a = tri[3 * t], b = tri[3 * t + 1], c = tri[3 * t + 2]; acc += u[a][0] * u[b][1] * u[c][2]; cum[t] = acc; }
+  return { tri, cum, total: acc };
+}
+function pick(idx, w, rand) {
+  const tot = idx.reduce((a, i) => a + w[i], 0);
+  let u = rand() * tot, k = 0;
+  while (k < idx.length - 1 && (u -= w[idx[k]]) > 0) k++;
+  return idx.splice(k, 1)[0];
+}
+function sampleOrder(P, rand, J) {
+  J = J || buildJoint(P);
+  const x = rand() * J.total; let lo = 0, hi = J.cum.length - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (J.cum[mid] < x) lo = mid + 1; else hi = mid; }
+  const top = [J.tri[3 * lo], J.tri[3 * lo + 1], J.tri[3 * lo + 2]];
+  const idx = P.map((_, i) => i).filter(i => !top.includes(i)), rest = P.map(r => r[0] + r[1] + r[2] + 1e-6), order = top.slice();
+  while (idx.length) order.push(pick(idx, rest, rand));
+  return order;
+}
+
+function monteCarlo(P, sims, seed, J) {
+  J = J || buildJoint(P);
+  const n = P.length, rand = rng(seed), win = new Array(n).fill(0), top3 = new Array(n).fill(0), pos = new Array(n).fill(0);
+  for (let s = 0; s < sims; s++) {
+    const o = sampleOrder(P, rand, J);
+    o.forEach((h, place) => { if (place === 0) win[h]++; if (place < 3) top3[h]++; pos[h] += place + 1; });
+  }
+  return P.map((_, i) => ({ win: win[i] / sims, top3: top3[i] / sims, avg: pos[i] / sims }));
+}
+
+// ===== stávky JRA: pravdepodobnosti z Monte Carlo =====
+// výplatný podiel JRA (設定払戻率, od 2014): koľko z vsadených peňazí sa vráti víťazom
+const BETS = [
+  { id: "win", sk: "Výhra (Win, 単勝)", rule: "kôň vyhrá", rate: 0.80, min: 2 },
+  { id: "place", sk: "Umiestnenie (Place, 複勝)", rule: "kôň je v top 3 (pri 5–7 koňoch v top 2)", rate: 0.80, min: 5 },
+  { id: "bracket", sk: "Skupiny (Bracket Quinella, 枠連)", rule: "farebné skupiny 1. a 2. koňa, poradie je jedno", rate: 0.775, min: 9 },
+  { id: "quinella", sk: "Dvojica (Quinella, 馬連)", rule: "1. a 2. kôň, poradie je jedno", rate: 0.775, min: 3 },
+  { id: "wide", sk: "Wide (Quinella Place, ワイド)", rule: "oba kone v top 3", rate: 0.775, min: 4 },
+  { id: "exacta", sk: "Dvojica v poradí (Exacta, 馬単)", rule: "1. a 2. kôň presne v poradí", rate: 0.75, min: 3 },
+  { id: "trio", sk: "Trojica (Trio, 3連複)", rule: "top 3, poradie je jedno", rate: 0.75, min: 4 },
+  { id: "trifecta", sk: "Trojica v poradí (Trifecta, 3連単)", rule: "1., 2. a 3. presne v poradí", rate: 0.725, min: 4 },
+];
+function betOdds(P, sims, seed, bracketOf, J) {
+  J = J || buildJoint(P);
+  const n = P.length, rand = rng(seed), cnt = {};
+  const add = (k) => { cnt[k] = (cnt[k] || 0) + 1; };
+  for (let s = 0; s < sims; s++) {
+    const o = sampleOrder(P, rand, J), [a, b, c] = o, inPlace = n <= 7 ? 2 : 3;
+    add("win|" + a);
+    for (let k = 0; k < inPlace; k++) add("place|" + o[k]);
+    const br = [bracketOf(a), bracketOf(b)].sort((x, y) => x - y); add("bracket|" + br.join("-"));
+    add("quinella|" + [a, b].sort((x, y) => x - y).join("-"));
+    const t = [a, b, c].sort((x, y) => x - y);
+    add("wide|" + t[0] + "-" + t[1]); add("wide|" + t[0] + "-" + t[2]); add("wide|" + t[1] + "-" + t[2]);
+    add("exacta|" + a + ">" + b);
+    add("trio|" + t.join("-"));
+    add("trifecta|" + a + ">" + b + ">" + c);
+  }
+  const out = {};
+  for (const B of BETS) {
+    const items = Object.entries(cnt).filter(([k]) => k.startsWith(B.id + "|")).map(([k, v]) => ({ key: k.split("|")[1], p: v / sims })).sort((x, y) => y.p - x.p);
+    out[B.id] = items.slice(0, 3);
+  }
+  return out;
+}
+
+if (typeof module !== "undefined") module.exports = { buildJoint, predictRaw, predict, sinkhorn, sampleOrder, monteCarlo, betOdds, distcat, rng, aptEst, aptLetter, BETS };
+
+{
+const P0 = M.profiles.slice().sort((a, b) => a.name.localeCompare(b.name));
+const byName = Object.fromEntries(P0.map(p => [p.name, p]));
+const CLOTH = [null, ["#ffffff", "#111"], ["#111111", "#fff"], ["#d7263d", "#fff"], ["#1f5fbf", "#fff"], ["#f2d21b", "#111"], ["#1f8a4c", "#fff"], ["#f08a24", "#111"], ["#f39ac0", "#111"]];
+const APTC = { A: "#c0392b", B: "#e67e22", C: "#c9a100", D: "#5b8c3a", E: "#3d7ea6", F: "#6b6b9a", G: "#7d7d7d", "–": "#9aa59d" };
+const PRESETS = [
+  ["Arima Kinen", 2500, "turf"], ["Japan Cup", 2400, "turf"], ["Tokyo Yushun (Derby)", 2400, "turf"],
+  ["Tenno Sho (jar)", 3200, "turf"], ["Tenno Sho (jeseň)", 2000, "turf"], ["Takarazuka Kinen", 2200, "turf"],
+  ["Kikuka Sho", 3000, "turf"], ["Yasuda Kinen", 1600, "turf"], ["Sprinters Stakes", 1200, "turf"],
+  ["February Stakes", 1600, "dirt"], ["Champions Cup", 1800, "dirt"], ["Vlastný dostih", null, null]];
+const S = { field: ["Special Week", "Silence Suzuka", "El Condor Pasa", "Grass Wonder", "Nice Nature", "Twin Turbo", "Oguri Cap", "Tokai Teio", "Mejiro McQueen", "Gold Ship", "Deep Impact", "Kitasan Black"],
+  race: { name: "Arima Kinen", distance: 2500, surface: "turf" }, P: [], mc: null, sel: "Nice Nature", running: false, result: null, raf: 0, seed: 11 };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pc = x => (100 * x).toFixed(x < 0.1 ? 1 : 0) + " %";
+
+function brackets(n) { // JRA: horses split into 8 brackets, extra ones in the outer brackets
+  if (n <= 8) return Array.from({ length: n }, (_, i) => i + 1);
+  const base = Math.floor(n / 8), extra = n % 8, out = [];
+  for (let b = 1; b <= 8; b++) { const k = base + (b > 8 - extra ? 1 : 0); for (let j = 0; j < k; j++) out.push(b); }
+  return out;
+}
+function cloth(gate, n) { const b = brackets(n)[gate - 1], c = CLOTH[b]; return `<span class="cloth" style="background:${c[0]};color:${c[1]}">${gate}</span>`; }
+const CATSK = { sprint: "Sprint", mile: "Mile", medium: "Medium", long: "Long" };
+function apt(p, kind, key) { const e = aptEst(M, p, kind, key); return { g: aptLetter(e.v), n: e.n }; }
+function aptFor(p) { const c = distcat(S.race.distance); return [apt(p, "surf", S.race.surface), apt(p, "dist", c)]; }
+function aptBadge(a, what) { const t = a.n ? `${what}: ${a.n} štartov` : `${what}: nikdy nebežal – odhad z jeho celkovej formy`; return `<span class="apt${a.n ? "" : " est"}" title="${esc(t)}" style="background:${APTC[a.g] || "#999"}">${esc(a.g)}</span>`; }
+
+const STYLE_SK = { "Front Runner": "Front", "Pace Chaser": "Pace", "Late Surger": "Late", "End Closer": "End", "?": "?" };
+const STYLE_EXP = { "Front Runner": 0.86, "Pace Chaser": 0.95, "Late Surger": 1.06, "End Closer": 1.15, "?": 1 };
+
+function compute() {
+  const field = S.field.map((n, i) => ({ p: byName[n], gate: i + 1 }));
+  S.P = field.length ? predict(M, field, S.race) : [];
+  S.mc = null; S.result = null; S.J = null; S.bets = null;
+  if (field.length >= 3) { S.J = buildJoint(S.P); const br = brackets(field.length); S.bets = betOdds(S.P, 20000, 5, i => br[i], S.J); }
+}
+
+// --------- track ---------
+const svg = $("track");
+let pos = null;
+function drawTrack(prog) {
+  const n = S.field.length, W = svg.clientWidth || 900, lane = W < 520 ? 22 : 26, top = 26, H = top + Math.max(n, 4) * lane + 14;
+  svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const dirt = S.race.surface === "dirt", c1 = dirt ? "var(--dirt)" : "var(--turf)", c2 = dirt ? "var(--dirt2)" : "var(--turf2)";
+  const L = W < 520 ? 34 : 168, R = W - 30, len = R - L;
+  let h = `<rect width="${W}" height="${H}" fill="${c1}"/>`;
+  for (let x = 0; x < W; x += 60) h += `<rect x="${x}" y="0" width="30" height="${H}" fill="${c2}"/>`;
+  h += `<rect x="0" y="${top - 6}" width="${W}" height="3" fill="#fff" opacity=".9"/><rect x="0" y="${H - 6}" width="${W}" height="3" fill="#fff" opacity=".9"/>`;
+  const step = S.race.distance >= 2400 ? 400 : 200;
+  for (let m = 0; m <= S.race.distance; m += step) {
+    const x = L + len * m / S.race.distance, rem = S.race.distance - m;
+    h += `<line x1="${x}" x2="${x}" y1="${top - 6}" y2="${H - 4}" stroke="#ffffff" stroke-opacity=".18"/>`;
+    if (m > 0 && rem >= step && (W >= 520 || rem % 800 === 0)) h += `<text x="${x}" y="15" fill="#fff" font-size="13" text-anchor="middle" opacity=".85">${rem}</text>`;
+  }
+  h += `<rect x="${R - 2}" y="${top - 6}" width="5" height="${H - top + 3}" fill="var(--red)"/><text x="${R}" y="15" fill="#fff" font-size="14" font-weight="800" text-anchor="end">CIEĽ</text>`;
+  h += `<text x="${L}" y="15" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">ŠTART</text>`;
+  const br = brackets(n);
+  S.field.forEach((nm, i) => {
+    const y = top + i * lane + lane / 2 + 1, f = prog ? prog[i] : 0, x = L + len * f, c = CLOTH[br[i]];
+    if (W >= 520) h += `<text x="${L - 14}" y="${y + 5}" fill="#fff" font-size="15" font-weight="700" text-anchor="end" opacity="${f > 0.06 ? 0 : 1}">${esc(nm)}</text>`;
+    h += `<g transform="translate(${x},${y})"><ellipse cx="-3" cy="${lane / 2 - 5}" rx="13" ry="3" fill="#000" opacity=".22"/><rect x="-13" y="-9" width="26" height="18" rx="4" fill="${c[0]}" stroke="#0005"/><text y="5.5" font-size="15" font-weight="800" text-anchor="middle" fill="${c[1]}">${i + 1}</text></g>`;
+    if (f > 0.06 && W >= 520) h += `<text x="${x - 18}" y="${y + 5}" fill="#fff" font-size="14" font-weight="700" text-anchor="end">${esc(nm)}</text>`;
+  });
+  svg.innerHTML = h;
+}
+const ro = new ResizeObserver(() => drawTrack(pos));
+ro.observe($("course"));
+
+function finishTimes(order) { // winner pace about 16.3 m/s, gaps 0.1–0.6 s
+  const r = rng(S.seed * 7 + 3), base = S.race.distance / (16.25 + r() * 0.35), T = new Array(order.length);
+  let t = base; order.forEach((h, k) => { if (k) t += 0.08 + r() * 0.5 * (1 + k / 6); T[h] = t; });
+  return T;
+}
+function fmt(t) { const m = Math.floor(t / 60); return `${m}:${(t - 60 * m).toFixed(1).padStart(4, "0")}`; }
+
+function run() {
+  if (S.running || S.field.length < 3) return;
+  S.seed++;
+  const order = sampleOrder(S.P, rng(S.seed * 9973), S.J);
+  const T0 = finishTimes(order), Tw = T0[order[0]], T = T0.map(t => Tw * (1 + Math.min(0.32, 0.03 * (t - Tw) / 0.3))), Tmax = Tw + 0.15, ex = S.field.map(n => STYLE_EXP[byName[n].style] || 1);
+  const wob = S.field.map((_, i) => rng(S.seed * 31 + i));
+  const ph = wob.map(r => r() * 6.28);
+  S.running = true; S.result = null; $("go").disabled = true; renderPodium();
+  const dur = Math.min(9000, 5200 + S.race.distance * 1.2), t0 = performance.now();
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let said = 0;
+  const frame = now => {
+    const tt = reduce ? Tmax : Math.min(1, Math.max(0, now - t0) / dur) * Tmax;
+    pos = T.map((Ti, i) => { const u = Math.min(1.02, tt / Ti); return Math.min(1.01, u ** ex[i] + 0.012 * Math.sin(u * 9 + ph[i]) * u * Math.max(0, 1 - u)); });
+    drawTrack(pos);
+    const lead = pos.indexOf(Math.max(...pos)), frac = tt / Tmax;
+    if (said === 0 && frac > 0.05) { say(`Štart! Do vedenia sa dostáva <b>${esc(S.field[lead])}</b>.`); said = 1; }
+    if (said === 1 && frac > 0.5) { say(`Polovica trate, vedie <b>${esc(S.field[lead])}</b>.`); said = 2; }
+    if (said === 2 && frac > 0.8) { say(`Cieľová rovinka! <b>${esc(S.field[lead])}</b> ide do finišu!`); said = 3; }
+    if (tt < Tmax) S.raf = requestAnimationFrame(frame);
+    else {
+      S.running = false; $("go").disabled = false; S.result = { order, T: T0 };
+      const w = S.field[order[0]], pw = S.P[order[0]][0];
+      const fav = S.P.map((r, i) => [r[0], i]).sort((a, b) => b[0] - a[0])[0][1], fp = order.indexOf(fav) + 1, ft3 = S.P[fav][0] + S.P[fav][1] + S.P[fav][2];
+      const favTxt = fav === order[0] ? "Favorit modelu vyhral." : `Favorit modelu <b>${esc(S.field[fav])}</b> (${pc(S.P[fav][0])} na výhru) skončil ${fp}.${fp > 3 ? ` Mimo top 3 sa podľa modelu ocitne v ${pc(1 - ft3)} dostihov, takže sa to stáva.` : ""}`;
+      say(`Víťaz: <b>${esc(w)}</b> za ${fmt(T0[order[0]])}! ${pw < 0.12 ? "Prekvapenie, model mu dával len " + pc(pw) + "." : "Model mu dával " + pc(pw) + "."} ${favTxt}`);
+      renderPodium(); renderTable();
+    }
+  };
+  S.raf = requestAnimationFrame(frame);
+}
+function say(h) { $("call").innerHTML = h; }
+function renderPodium() {
+  if (!S.result) { $("podium").innerHTML = ""; return; }
+  const { order, T } = S.result, n = S.field.length;
+  $("podium").innerHTML = order.slice(0, 3).map((h, k) => `<div><span class="pl">${k + 1}.</span>${cloth(h + 1, n)}<span><span class="nm">${esc(S.field[h])}</span><br><span class="jp">${k ? "+" + (T[h] - T[order[0]]).toFixed(1) + " s" : fmt(T[h])}</span></span></div>`).join("");
+}
+
+// --------- table ---------
+function renderTable() {
+  const n = S.field.length, rank = S.P.map((r, i) => [r[0], i]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  $("cardsub").textContent = n >= 3 ? `${S.race.name} · ${S.race.distance} m · ${S.race.surface === "turf" ? "tráva" : "dirt"} · ${n} koní · favorit modelu: ${S.field[rank[0]]}` : "Vyber aspoň 3 kone vpravo.";
+  document.querySelectorAll(".mcc").forEach(e => e.style.display = S.mc ? "" : "none");
+  const nz = S.field.filter(nm => !byName[nm].surf_n[S.race.surface]).length;
+  $("warn").hidden = !(n && nz >= n / 2);
+  $("warn").textContent = `Pozor: ${nz} z ${n} koní nikdy nebežalo na ${S.race.surface === "dirt" ? "dirte" : "tráve"}. Ich vhodnosť je len odhad (podľa dát sa kone pri prvom štarte na novom povrchu zhoršia), takže šance sú neistejšie.`;
+  const fin = S.result ? Object.fromEntries(S.result.order.map((h, k) => [h, k + 1])) : null;
+  $("rows").innerHTML = S.field.map((nm, i) => {
+    const p = byName[nm], P = S.P[i], [a1, a2] = aptFor(p);
+    return `<tr data-n="${esc(nm)}" class="${nm === S.sel ? "sel" : ""}"><td>${cloth(i + 1, n)}</td>
+      <td><div class="nm" style="white-space:nowrap">${esc(nm)}${fin ? ` <span class="jp">(${fin[i]}.)</span>` : ""}</div><div class="jp">${esc(p.jp)}</div></td>
+      <td class="hide-s">${STYLE_SK[p.style]}</td>
+      <td style="white-space:nowrap">${aptBadge(a1, S.race.surface === "turf" ? "Tráva" : "Dirt")} ${aptBadge(a2, CATSK[distcat(S.race.distance)])}</td>
+      <td class="num"><b>${pc(P[0])}</b></td><td class="num hide-s">${pc(P[1])}</td><td class="num hide-s">${pc(P[2])}</td><td class="num"><b>${pc(P[0] + P[1] + P[2])}</b><div class="meter" title="1.: ${pc(P[0])}, 2.: ${pc(P[1])}, 3.: ${pc(P[2])}"><i style="width:${100 * P[0]}%;background:var(--red)"></i><i style="width:${100 * P[1]}%;background:#e8902a"></i><i style="width:${100 * P[2]}%;background:var(--gold)"></i></div></td>
+      <td class="num mcc" style="display:${S.mc ? "" : "none"}">${S.mc ? Math.round(S.mc[i].win * 1000) + "×" : ""}</td><td class="num mcc" style="display:${S.mc ? "" : "none"}">${S.mc ? Math.round(S.mc[i].top3 * 1000) + "×" : ""}</td>
+      <td><button class="x" data-rm="${esc(nm)}" aria-label="Odstrániť ${esc(nm)}">×</button></td></tr>`;
+  }).join("");
+}
+
+// --------- bets ---------
+function renderBets() {
+  const n = S.field.length, br = brackets(n);
+  if (!S.bets) { $("bets").innerHTML = `<tr><td colspan="5" class="sub">Pridaj aspoň 3 kone.</td></tr>`; return; }
+  const horse = i => cloth(+i + 1, n), bracket = b => { const c = CLOTH[+b]; return `<span class="cloth" style="background:${c[0]};color:${c[1]}">${b}</span>`; };
+  const show = (id, key) => {
+    if (id === "bracket") return key.split("-").map(bracket).join("–");
+    const sep = key.includes(">") ? ">" : "-", parts = key.split(sep);
+    const names = parts.map(i => esc(S.field[+i])).join(sep === ">" ? " → " : " + ");
+    return `<span class="sel2">${parts.map(horse).join(sep === ">" ? "→" : "")}</span><span class="jp">${names}</span>`;
+  };
+  $("bets").innerHTML = BETS.map(B => {
+    if (n < B.min) return `<tr><td><b>${esc(B.sk)}</b><div class="rule">${esc(B.rule)}</div></td><td colspan="4" class="sub">JRA ju predáva až od ${B.min} koní.</td></tr>`;
+    const t = S.bets[B.id][0], fair = 1 / t.p, jra = B.rate / t.p;
+    return `<tr><td><b>${esc(B.sk)}</b><div class="rule">${esc(B.id === "place" && n <= 7 ? "kôň je v top 2 (pri 5–7 koňoch)" : B.rule)}</div></td><td>${show(B.id, t.key)}</td><td class="num"><b>${pc(t.p)}</b></td><td class="num">${fair.toFixed(1)}</td><td class="num hide-s">${jra.toFixed(1)}</td></tr>`;
+  }).join("");
+}
+
+// --------- detail card ---------
+const PCT = {};
+for (const k of ["Speed", "Stamina", "Power", "Wins"]) {
+  const v = M.profiles.map(p => p.stats_p[k]).sort((a, b) => a - b);
+  PCT[k] = x => v.filter(y => y < x).length / (v.length - 1);
+}
+const G = q => q >= 0.9 ? "S" : q >= 0.7 ? "A" : q >= 0.45 ? "B" : q >= 0.25 ? "C" : q >= 0.1 ? "D" : "E";
+function renderDetail() {
+  const p = byName[S.sel]; if (!p) { $("detail").innerHTML = ""; return; }
+  const i = S.field.indexOf(p.name), P = i >= 0 ? S.P[i] : null;
+  const stats = ["Speed", "Stamina", "Power", "Wins"].map(k => { const q = PCT[k](p.stats_p[k]); return `<div class="stat"><span>${k}</span><span class="t"><i style="width:${(8 + 92 * q).toFixed(0)}%"></i></span><span class="grade">${G(q)}</span></div>`; }).join("");
+  const keys = [["Tráva", "surf", "turf"], ["Dirt", "surf", "dirt"], ["Sprint", "dist", "sprint"], ["Mile", "dist", "mile"], ["Medium", "dist", "medium"], ["Long", "dist", "long"]];
+  const apts = keys.map(([lab, k1, k2]) => { const a = apt(p, k1, k2); return `<div>${aptBadge(a, lab)} ${lab} <span class="jp">${a.n ? a.n + "×" : "odhad"}</span></div>`; }).join("");
+  $("detail").innerHTML = `<div><h2>${esc(p.name)}</h2><p class="sub"><span class="jp">${esc(p.jp)}</span> · ${esc(p.years)} · ${p.sex === "female" ? "kobyla" : p.sex === "gelding" ? "valach" : "žrebec"} · štýl ${esc(p.style)}</p>${stats}
+    <p class="sub" style="margin-top:8px">Hodnotenie v porovnaní s ostatnými Umamusume koňmi v dátach.</p></div>
+    <div><div class="apts">${apts}</div>
+    <div class="facts"><div><b>${p.starts}</b><span>štartov v JRA</span></div><div><b>${p.wins}</b><span>výhier</span></div><div><b>${p.g1_wins}</b><span>výhier v G1</span></div><div><b>${P ? pc(P[0]) : "–"}</b><span>šanca na výhru tu</span></div></div>
+    <p class="sub" style="margin-top:8px">Najčastejší džokej: <span class="jp">${esc(p.jockey)}</span> (jej džokeji vyhrávali v priemere ${pc(p.jockey_rate)} jázd za posledný rok)</p></div>`;
+}
+
+// --------- picker ---------
+function renderChips() {
+  const q = $("q").value.trim().toLowerCase(), full = S.field.length >= 18;
+  $("pickcount").textContent = `${S.field.length} / 18 koní v dostihu · ${P0.length} na výber`;
+  $("chips").innerHTML = P0.filter(p => !q || p.name.toLowerCase().includes(q) || p.jp.includes(q)).map(p => {
+    const on = S.field.includes(p.name);
+    return `<button class="chip" data-p="${esc(p.name)}" aria-pressed="${on}" ${!on && full ? "disabled" : ""}>${esc(p.name)}</button>`;
+  }).join("") || `<p class="sub">Nič sa nenašlo.</p>`;
+}
+
+function update() { cancelAnimationFrame(S.raf); S.running = false; $("go").disabled = S.field.length < 3; pos = null; compute(); drawTrack(null); renderTable(); renderDetail(); renderChips(); renderPodium(); renderBets(); say(S.field.length < 3 ? "Vyber aspoň 3 kone." : "Kone sú v štartovacích boxoch."); }
+
+// --------- race settings ---------
+$("preset").innerHTML = PRESETS.map((p, i) => `<option value="${i}">${p[0]}${p[1] ? ` (${p[1]} m, ${p[2] === "turf" ? "tráva" : "dirt"})` : ""}</option>`).join("");
+function setSurface(s) { S.race.surface = s; $("sTurf").setAttribute("aria-pressed", s === "turf"); $("sDirt").setAttribute("aria-pressed", s === "dirt"); }
+function custom() { S.race.name = "Vlastný dostih"; $("preset").value = PRESETS.length - 1; }
+$("preset").addEventListener("change", e => { const p = PRESETS[+e.target.value]; S.race.name = p[0]; if (p[1]) { S.race.distance = p[1]; $("dist").value = p[1]; setSurface(p[2]); } $("distv").textContent = S.race.distance + " m"; update(); });
+$("dist").addEventListener("input", e => { S.race.distance = +e.target.value; $("distv").textContent = S.race.distance + " m"; custom(); update(); });
+$("sTurf").addEventListener("click", () => { setSurface("turf"); custom(); update(); });
+$("sDirt").addEventListener("click", () => { setSurface("dirt"); custom(); update(); });
+
+$("go").addEventListener("click", run);
+$("mc").addEventListener("click", () => { if (S.field.length < 3) return; S.mc = monteCarlo(S.P, 1000, ++S.seed, S.J); renderTable(); const best = S.mc.map((m, i) => [m.win, i]).sort((a, b) => b[0] - a[0])[0]; say(`Z 1000 dostihov vyhral najčastejšie <b>${esc(S.field[best[1]])}</b> (${Math.round(best[0] * 1000)}×, model čakal ${Math.round(S.P[best[1]][0] * 1000)}×). Ani favorit nevyhrá väčšinu dostihov.`); });
+$("draw").addEventListener("click", () => { const r = rng(++S.seed * 17); for (let i = S.field.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [S.field[i], S.field[j]] = [S.field[j], S.field[i]]; } update(); });
+$("rows").addEventListener("click", e => { const rm = e.target.closest("[data-rm]"); if (rm) { S.field = S.field.filter(n => n !== rm.dataset.rm); update(); return; } const tr = e.target.closest("tr[data-n]"); if (tr) { S.sel = tr.dataset.n; renderTable(); renderDetail(); } });
+$("chips").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (!b) return; const n = b.dataset.p; if (S.field.includes(n)) S.field = S.field.filter(x => x !== n); else if (S.field.length < 18) S.field.push(n); S.sel = n; update(); });
+$("q").addEventListener("input", renderChips);
+$("rand").addEventListener("click", () => { const r = rng(++S.seed * 101), pool = P0.map(p => p.name); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; } S.field = pool.slice(0, 12); update(); });
+$("clear").addEventListener("click", () => { S.field = []; update(); });
+$("hit").textContent = (100 * M.test_hit).toFixed(1).replace(".", ",") + " %";
+update();
+}
+</script>
+</body>
+</html>

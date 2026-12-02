@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8"><title>Na učenie – sprievodca projektom</title><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+@page { size: A4; margin: 14mm 13mm 14mm 13mm; }
+:root { --ink:#1c2420; --mute:#5b665f; --line:#dde3df; --code:#f6f7f8; --uc:#eef5ff; --ucb:#3b78d8; --uci:#1f4f99; }
+* { box-sizing: border-box; }
+body { font: 10.5pt/1.5 "DejaVu Sans", "Noto Sans CJK JP", "Noto Color Emoji", sans-serif; color: var(--ink); max-width: 1000px; margin: 0 auto; padding: 18px; }
+h1 { font-size: 21pt; line-height: 1.2; margin: .2em 0 .5em; }
+h2 { font-size: 15pt; margin: 1.3em 0 .4em; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+h3 { font-size: 12.5pt; margin: 1.1em 0 .3em; }
+h1, h2, h3 { page-break-after: avoid; break-after: avoid; }
+p { margin: .45em 0; }
+ul, ol { margin: .35em 0; padding-left: 1.6em; }
+li { margin: .12em 0; }
+code { font: 9pt "DejaVu Sans Mono", "Noto Sans CJK JP", monospace; background: #eef0f2; padding: 0 3px; border-radius: 3px; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: .5em 0; font-size: 9pt; }
+th, td { border: 1px solid var(--line); padding: 3px 7px; vertical-align: top; text-align: left; }
+th { background: #f1f3f2; }
+tr { break-inside: avoid; }
+blockquote { margin: .5em 0; padding: .2em .9em; border-left: 3px solid #c8d0cb; color: #333; }
+.banner { background: var(--uc); border: 1px solid #c9dcfa; border-left: 5px solid var(--ucb); border-radius: 6px; padding: 8px 12px; font-size: 9.5pt; margin: 0 0 14px; }
+.cell { margin: 8px 0; }
+.md { padding: 0 2px; }
+.ucenie { background: var(--uc); border: 1px solid #c9dcfa; border-left: 5px solid var(--ucb); border-radius: 6px; padding: 6px 14px; margin: 10px 0; font-size: 10pt; }
+.ucenie table { background: #fff; }
+.ucenie code { background: #dde9fb; }
+.code-row, .out-row { display: flex; gap: 8px; }
+.prompt { width: 46px; flex: none; text-align: right; font: 8.5pt "DejaVu Sans Mono", monospace; color: #8a948e; padding-top: 6px; }
+.out-row .prompt { color: #b06060; }
+.src { flex: 1; min-width: 0; background: var(--code); border: 1px solid var(--line); border-radius: 5px; padding: 6px 9px; }
+.src pre, pre.out { margin: 0; font: 8.4pt/1.42 "DejaVu Sans Mono", "Noto Sans CJK JP", "Noto Color Emoji", monospace; white-space: pre-wrap; word-break: break-word; }
+.outputs { flex: 1; min-width: 0; padding: 4px 0 2px 2px; overflow-x: auto; }
+pre.out { color: #222; }
+.outputs img { max-width: 100%; height: auto; display: block; margin: 4px 0; }
+.outputs table { font-size: 8pt; }
+.outputs th, .outputs td { padding: 2px 6px; text-align: right; }
+.outputs thead th { text-align: right; }
+/* pygments */
+.src .k, .src .kn, .src .kc, .src .ow { color: #0b6e1e; font-weight: bold; }
+.src .s, .src .s1, .src .s2, .src .sa, .src .sd, .src .si, .src .se { color: #ba2121; }
+.src .mi, .src .mf, .src .m { color: #666; }
+.src .nb, .src .bp { color: #0b6e1e; }
+.src .nf { color: #0000ff; }
+.src .c1, .src .c { color: #3d7a7a; font-style: italic; }
+.src .uc { color: var(--uci); font-style: normal; background: #e3eefd; border-radius: 2px; }
+.src .o { color: #666; }
+a { color: #1f5fbf; }
+.toc a { text-decoration: none; }
+@media print { body { padding: 0; max-width: none; } .cell, .ucenie, pre, img { break-inside: auto; } img { break-inside: avoid; } }
+</style></head><body>
+<h1 id="-na-učenie--sprievodca-projektom">🎓 Na učenie – sprievodca projektom</h1>
+<p>Táto verzia projektu je určená <strong>na učenie a prípravu na obhajobu</strong>. Kód, výsledky a odovzdané PDF sú rovnaké ako vo verzii 6 – pribudli len vysvetlivky pre niekoho, kto pozná dostihy, ale nepozná štatistiku, Python ani strojové učenie.</p>
+<p><strong>Obsah</strong></p>
+<ol start="0" type="1">
+<li><a href="#0-ako-s-tým-pracovať">Ako s tým pracovať</a></li>
+<li><a href="#1-projekt-v-jednom-obrázku">Projekt v jednom obrázku</a></li>
+<li><a href="#2-python-ktorý-v-projekte-stretneš">Python, ktorý v projekte stretneš</a></li>
+<li><a href="#3-slovník-štatistiky">Slovník štatistiky</a></li>
+<li><a href="#4-slovník-strojového-učenia">Slovník strojového učenia</a></li>
+<li><a href="#5-prečo-sme-to-robili-takto-kľúčové-rozhodnutia">Prečo sme to robili takto (kľúčové rozhodnutia)</a></li>
+<li><a href="#6-hlavné-čísla-a-ako-ich-čítať">Hlavné čísla a ako ich čítať</a></li>
+<li><a href="#7-otázky-na-obhajobu-s-odpoveďami">Otázky na obhajobu (s odpoveďami)</a></li>
+<li><a href="#8-keď-niečo-nefunguje">Keď niečo nefunguje</a></li>
+</ol>
+<hr />
+<h2 id="0-ako-s-tým-pracovať">0. Ako s tým pracovať</h2>
+<h3 id="čo-je-v-tejto-verzii-nové">Čo je v tejto verzii nové</h3>
+<table>
+<thead>
+<tr class="header">
+<th>súbor / priečinok</th>
+<th>čo pribudlo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>NA_UCENIE.md</code> (tento súbor)</td>
+<td>sprievodca: veľký obraz, ťaháky, slovník pojmov, „prečo“ rozhodnutí, otázky na obhajobu</td>
+</tr>
+<tr class="even">
+<td><code>na_citanie/*_vedla_seba.pdf</code></td>
+<td><strong>kód vedľa vysvetlenia:</strong> vľavo pôvodný kód s číslami riadkov, vpravo vysvetlenie každého príkazu; pri notebookoch aj 🎓 bloky a výstupy (A4 na šírku)</td>
+</tr>
+<tr class="odd">
+<td><code>na_citanie/01_EDA.pdf</code> … <code>03_modely.pdf</code></td>
+<td>notebooky tak, ako vyzerajú v Jupyteri – s vysvetlivkami, komentármi v kóde aj výstupmi; aj tento sprievodca ako PDF (všetko aj ako HTML)</td>
+</tr>
+<tr class="even">
+<td><code>notebooky/*.ipynb</code></td>
+<td>bloky <strong>🎓 Na učenie</strong> (vysvetlenie pojmov a „prečo“) a komentár <code># 🎓</code> <strong>pri každom príkaze</strong> kódu</td>
+</tr>
+<tr class="odd">
+<td><code>notebooky/00_preklad_csv.py</code>, <code>apka_dream_match/build_model.py</code>, <code>logic.js</code></td>
+<td>komentár <code># 🎓</code> / <code>// 🎓</code> pri každom príkaze (<code>page.html</code> – len hlavné časti)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Kód sa nezmenil ani o znak.</strong> Pri každej bunke a každom skripte sa automaticky overilo, že po odstránení 🎓 komentárov zostane presne pôvodný kód (v Pythone navyše rovnaký syntaktický strom). Výstupy v notebookoch sú preto platné a kontrolné čísla v README sedia. Pri apke sa overilo, že okomentovaný <code>logic.js</code> dáva bit po bite rovnaké výsledky ako pôvodný a že zostavená stránka vyzerá rovnako.</p>
+<p>V notebookoch rozlíšiš:</p>
+<ul>
+<li><strong>pôvodný text projektu</strong> – bez značky (písaný pre vyučujúceho, stručne),</li>
+<li><strong>🎓 bloky</strong> – sivé citácie začínajúce „🎓 Na učenie“ – vysvetlenie pre začiatočníka,</li>
+<li><strong>komentáre <code># 🎓</code></strong> v kóde – pri každom príkaze: čo robí (pôvodné komentáre bez 🎓 ostali tiež). Kratšie sú na konci riadku, dlhšie nad ním.</li>
+</ul>
+<h3 id="odporúčané-poradie">Odporúčané poradie</h3>
+<ol type="1">
+<li>Prečítaj si časť 1 tohto súboru (veľký obraz, 5 minút).</li>
+<li>Otvor <code>na_citanie/01_EDA_vedla_seba.pdf</code> – vľavo kód, vpravo čo robí každý riadok; medzi tým 🎓 bloky a grafy. Pojmy, ktoré nepoznáš, hľadaj v častiach 3 a 4.</li>
+<li>To isté s <code>02_priprava_dat</code> a <code>03_modely</code>; skripty a apka sú v <code>04_skripty_vedla_seba.pdf</code>.</li>
+<li>Časť 5 (prečo rozhodnutia) a časť 7 (otázky) – na zopakovanie pred obhajobou.</li>
+<li>Ak chceš kód spúšťať: README → „Ako spustiť“, a časť 8 tohto súboru.</li>
+</ol>
+<p>Na čítanie stačí PDF. Ak chceš kód meniť a spúšťať, otvor <code>.ipynb</code> v Jupyteri alebo vo VS Code.</p>
+<hr />
+<h2 id="1-projekt-v-jednom-obrázku">1. Projekt v jednom obrázku</h2>
+<pre><code> Kaggle: 4 CSV súbory po japonsky (1986 – júl 2021)
+        │  00_preklad_csv.py – preklad stĺpcov a hodnôt
+        ▼
+ data_en/…_race_result_en.csv   (1,63 mil. riadkov = štartov, 70 stĺpcov)
+        │  01_EDA – spoznať dáta: chyby, chýbajúce hodnoty, extrémy, rozdelenia, súvislosti
+        │           → rozhodnutia: čo vyhodiť, čo logaritmovať, na čo si dať pozor
+        ▼
+        │  02_priprava_dat – čistenie + NOVÉ PREMENNÉ z minulých dostihov
+        │           (forma koňa, peniaze, džokej a tréner za 365 dní, porovnanie so súpermi)
+        ▼
+ jra_features.pkl   (1,57 mil. riadkov, 69 stĺpcov)
+        │  03_modely – delenie podľa času, 6 algoritmov, ladenie, nevyvážené triedy,
+        │              finálny model, test, kalibrácia, porovnanie s trhom, dôležitosť premenných
+        ▼
+ výsledok: gradient boosting trafí víťaza v 27,6 % dostihov (náhoda 7,6 %, trh 32,3 %)
+        │  build_model.py – jednoduchší model pre prehliadač
+        ▼
+ apka_dream_match/index.html   (simulácia dostihu Umamusume koní)</code></pre>
+<p><strong>Úloha jednou vetou:</strong> pre každého koňa v dostihu odhadnúť pravdepodobnosť, že skončí 1., 2., 3. alebo 4. a horší – len z toho, čo je známe pred štartom.</p>
+<p><strong>Tri myšlienky, na ktorých stojí celý projekt:</strong></p>
+<ol type="1">
+<li><strong>Nikdy nepozerať do budúcnosti</strong> – premenné len z minulých dostihov, delenie dát podľa času, všetko „učené“ len na tréningu.</li>
+<li><strong>Vždy porovnávať s niečím</strong> – s „hlúpym“ modelom (baseline), s náhodou, so stávkovým trhom; a ku každému číslu povedať aj neistotu.</li>
+<li><strong>Využiť štruktúru dostihu</strong> – v každom dostihu je presne jeden 1., 2. a 3. (pravidlo C, normalizácia).</li>
+</ol>
+<hr />
+<h2 id="2-python-ktorý-v-projekte-stretneš">2. Python, ktorý v projekte stretneš</h2>
+<h3 id="21-knižnice">2.1 Knižnice</h3>
+<table>
+<thead>
+<tr class="header">
+<th>knižnica</th>
+<th>skratka</th>
+<th>na čo slúži v projekte</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>pandas</td>
+<td><code>pd</code></td>
+<td>tabuľky: načítanie CSV, filtrovanie, skupiny (<code>groupby</code>), spájanie</td>
+</tr>
+<tr class="even">
+<td>numpy</td>
+<td><code>np</code></td>
+<td>rýchle výpočty s poľami čísel (logaritmus, matice, náhodné čísla)</td>
+</tr>
+<tr class="odd">
+<td>matplotlib</td>
+<td><code>plt</code></td>
+<td>kreslenie grafov</td>
+</tr>
+<tr class="even">
+<td>seaborn</td>
+<td><code>sns</code></td>
+<td>štatistické grafy (heatmapa, countplot) postavené na matplotlib</td>
+</tr>
+<tr class="odd">
+<td>scipy</td>
+<td><code>stats</code></td>
+<td>štatistické funkcie (z-skóre)</td>
+</tr>
+<tr class="even">
+<td>scikit-learn</td>
+<td><code>sklearn</code></td>
+<td>strojové učenie: modely, úprava dát, metriky, ladenie</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-základy-jazyka">2.2 Základy jazyka</h3>
+<table>
+<thead>
+<tr class="header">
+<th>zápis</th>
+<th>význam</th>
+<th>príklad z projektu</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>x = 5</code></td>
+<td>premenná (pomenovaná hodnota)</td>
+<td><code>K_KON = 3</code></td>
+</tr>
+<tr class="even">
+<td><code>[a, b, c]</code></td>
+<td><strong>zoznam</strong> (list) – poradie záleží, čísluje sa <strong>od 0</strong></td>
+<td><code>out_cols[0]</code> = prvý prvok</td>
+</tr>
+<tr class="odd">
+<td><code>{"kľúč": hodnota}</code></td>
+<td><strong>slovník</strong> (dict) – vyhľadanie podľa kľúča</td>
+<td><code>TRACK = {"東京": "Tokyo", …}</code></td>
+</tr>
+<tr class="even">
+<td><code>(a, b)</code></td>
+<td><strong>dvojica / n-tica</strong> (tuple) – nemenný zoznam</td>
+<td>kľúč <code>("スペシャルウィーク", 1995)</code></td>
+</tr>
+<tr class="odd">
+<td><code>def f(x): … return y</code></td>
+<td><strong>funkcia</strong> – pomenovaný kus kódu</td>
+<td><code>def ci95(p, n):</code></td>
+</tr>
+<tr class="even">
+<td><code>lambda s: …</code></td>
+<td>krátka funkcia bez mena</td>
+<td><code>transform(lambda s: s.shift(1).mean())</code></td>
+</tr>
+<tr class="odd">
+<td><code>for x in zoznam:</code></td>
+<td><strong>cyklus</strong> – opakuj pre každý prvok</td>
+<td><code>for c in corr_cols:</code></td>
+</tr>
+<tr class="even">
+<td><code>if …: / elif …: / else:</code></td>
+<td>podmienka</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>A if podmienka else B</code></td>
+<td>podmienka v jednom výraze</td>
+<td><code>"data" if … else …</code></td>
+</tr>
+<tr class="even">
+<td>odsadenie (4 medzery)</td>
+<td>čo patrí do funkcie / cyklu</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>f"text {x:.1%}"</code></td>
+<td><strong>f-string</strong> – vloží hodnotu do textu; za <code>:</code> je formát</td>
+<td><code>:.1%</code> → 27.6%, <code>:,</code> → 1,113,800, <code>:.4f</code> → 0.6598</td>
+</tr>
+<tr class="even">
+<td><code>[c for c in zoznam if …]</code></td>
+<td><strong>list comprehension</strong> – nový zoznam z vybraných prvkov</td>
+<td>stĺpce končiace na <code>_rank</code></td>
+</tr>
+<tr class="odd">
+<td><code>a, b = x, y</code></td>
+<td>priradenie viacerých premenných naraz</td>
+<td><code>imputer, scaler = …</code></td>
+</tr>
+<tr class="even">
+<td><code>f(**slovník)</code></td>
+<td>rozbalenie slovníka na pomenované parametre</td>
+<td><code>**gs_hgb.best_params_</code></td>
+</tr>
+<tr class="odd">
+<td><code>True</code> / <code>False</code></td>
+<td>pravdivostné hodnoty; v počtoch sa správajú ako 1 / 0</td>
+<td><code>(df["jump"] == 1).sum()</code> = počet</td>
+</tr>
+<tr class="even">
+<td><code>#</code></td>
+<td>komentár – Python ho ignoruje</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="23-pandas--ťahák">2.3 pandas – ťahák</h3>
+<table>
+<thead>
+<tr class="header">
+<th>príkaz</th>
+<th>čo robí</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>pd.read_csv(cesta)</code></td>
+<td>načíta CSV do tabuľky (DataFrame)</td>
+</tr>
+<tr class="even">
+<td><code>df.shape</code></td>
+<td>(počet riadkov, počet stĺpcov)</td>
+</tr>
+<tr class="odd">
+<td><code>df["stĺpec"]</code> / <code>df[["a", "b"]]</code></td>
+<td>jeden stĺpec (Series) / viac stĺpcov (DataFrame)</td>
+</tr>
+<tr class="even">
+<td><code>df[maska]</code></td>
+<td>riadky, kde je maska <code>True</code>; maska = podmienka, napr. <code>df["jump"] == 0</code></td>
+</tr>
+<tr class="odd">
+<td><code>&amp;</code>, <code>|</code>, <code>~</code></td>
+<td>A ZÁROVEŇ, ALEBO, NIE – pri maskách; každú podmienku daj do zátvoriek</td>
+</tr>
+<tr class="even">
+<td><code>df.loc[riadky, stĺpce]</code></td>
+<td>výber podľa označenia (aj masky); <code>df.iloc[…]</code> podľa pozície</td>
+</tr>
+<tr class="odd">
+<td><code>df["nový"] = …</code></td>
+<td>vytvorí / prepíše stĺpec (výpočet prebehne naraz pre všetky riadky)</td>
+</tr>
+<tr class="even">
+<td><code>.isnull()</code>, <code>.isna()</code>, <code>.notna()</code></td>
+<td>je / nie je hodnota prázdna (NaN)</td>
+</tr>
+<tr class="odd">
+<td><code>.fillna(x)</code></td>
+<td>doplní prázdne hodnoty</td>
+</tr>
+<tr class="even">
+<td><code>.value_counts()</code></td>
+<td>koľkokrát sa vyskytuje každá hodnota</td>
+</tr>
+<tr class="odd">
+<td><code>.describe()</code></td>
+<td>opisné štatistiky (počet, priemer, odchýlka, kvartily…)</td>
+</tr>
+<tr class="even">
+<td><code>.mean()</code>, <code>.median()</code>, <code>.sum()</code>, <code>.max()</code></td>
+<td>priemer, medián, súčet, maximum</td>
+</tr>
+<tr class="odd">
+<td><code>.clip(upper=4)</code></td>
+<td>oreže hodnoty nad 4 na 4</td>
+</tr>
+<tr class="even">
+<td><code>.astype(int)</code></td>
+<td>zmení typ (napr. True/False → 1/0)</td>
+</tr>
+<tr class="odd">
+<td><code>.sort_values(stĺpec)</code></td>
+<td>zoradí riadky</td>
+</tr>
+<tr class="even">
+<td><code>.groupby(kľúč)</code></td>
+<td>rozdelí na skupiny (dostih, kôň, džokej…)</td>
+</tr>
+<tr class="odd">
+<td><code>…groupby(…).agg(…)</code> / <code>.sum()</code> / <code>.mean()</code></td>
+<td>výsledok: <strong>1 riadok za skupinu</strong></td>
+</tr>
+<tr class="even">
+<td><code>…groupby(…).transform(…)</code></td>
+<td>výsledok: hodnota skupiny <strong>pri každom riadku</strong></td>
+</tr>
+<tr class="odd">
+<td><code>.shift(1)</code></td>
+<td>hodnota z predchádzajúceho riadku (v rámci skupiny)</td>
+</tr>
+<tr class="even">
+<td><code>.cumsum()</code>, <code>.cumcount()</code></td>
+<td>priebežný súčet, poradové číslo v skupine</td>
+</tr>
+<tr class="odd">
+<td><code>.rolling(k)</code> / <code>.rolling("365D")</code></td>
+<td>kĺzavé okno: posledných k riadkov / posledných 365 dní</td>
+</tr>
+<tr class="even">
+<td><code>.expanding()</code></td>
+<td>všetko od začiatku po aktuálny riadok</td>
+</tr>
+<tr class="odd">
+<td><code>.rank(pct=True)</code></td>
+<td>percentil (poradie / počet)</td>
+</tr>
+<tr class="even">
+<td><code>pd.cut</code>, <code>pd.qcut</code></td>
+<td>rozdelenie čísel do intervalov: pevné hranice / rovnako veľké skupiny</td>
+</tr>
+<tr class="odd">
+<td><code>pd.get_dummies</code></td>
+<td>one-hot kódovanie kategórií</td>
+</tr>
+<tr class="even">
+<td><code>df.merge(iná, on=…)</code></td>
+<td>spojenie dvoch tabuliek podľa spoločného stĺpca (ako VLOOKUP)</td>
+</tr>
+<tr class="odd">
+<td><code>.idxmax()</code></td>
+<td>označenie riadku s najväčšou hodnotou</td>
+</tr>
+<tr class="even">
+<td><code>.values</code></td>
+<td>čisté numpy pole bez názvov</td>
+</tr>
+<tr class="odd">
+<td><code>df.to_pickle</code> / <code>pd.read_pickle</code></td>
+<td>uloženie / načítanie tabuľky v binárnom formáte Pythonu</td>
+</tr>
+</tbody>
+</table>
+<h3 id="24-numpy--ťahák">2.4 numpy – ťahák</h3>
+<table>
+<thead>
+<tr class="header">
+<th>príkaz</th>
+<th>čo robí</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>np.log(x)</code>, <code>np.log1p(x)</code></td>
+<td>prirodzený logaritmus; log(1 + x) – zvládne aj nulu</td>
+</tr>
+<tr class="even">
+<td><code>np.where(podmienka, a, b)</code></td>
+<td>pre každý prvok: ak platí podmienka, <em>a</em>, inak <em>b</em></td>
+</tr>
+<tr class="odd">
+<td><code>np.clip(x, dolná, horná)</code></td>
+<td>ohraničenie hodnôt (napr. aby pravdepodobnosť nebola presne 0)</td>
+</tr>
+<tr class="even">
+<td><code>P[:, 0]</code></td>
+<td>matica: všetky riadky (<code>:</code>), stĺpec 0</td>
+</tr>
+<tr class="odd">
+<td><code>P[:, :3].sum(axis=1)</code></td>
+<td>súčet prvých 3 stĺpcov v každom riadku</td>
+</tr>
+<tr class="even">
+<td><code>np.column_stack</code>, <code>np.hstack</code>, <code>np.vstack</code></td>
+<td>poskladanie stĺpcov / matíc vedľa seba / pod seba</td>
+</tr>
+<tr class="odd">
+<td><code>np.random.RandomState(42)</code></td>
+<td>generátor náhodných čísel so <strong>semienkom</strong> – pri každom spustení rovnaké „náhodné“ čísla</td>
+</tr>
+</tbody>
+</table>
+<h3 id="25-scikit-learn--jeden-vzor-pre-všetko">2.5 scikit-learn – jeden vzor pre všetko</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> HistGradientBoostingClassifier(learning_rate<span class="op">=</span><span class="fl">0.05</span>)   <span class="co"># 1) vytvor (nastav hyperparametre)</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>model.fit(X_trening, y_trening)                              <span class="co"># 2) nauč na tréningu</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> model.predict_proba(X_test)                              <span class="co"># 3) pravdepodobnosti pre nové dáta</span></span></code></pre></div>
+<p>Pomocníci na úpravu dát majú rovnaký vzor: <code>fit</code> (nauč sa medián / priemer <strong>z tréningu</strong>) → <code>transform</code> (použi na ľubovoľné dáta). <code>fit_transform</code> = oboje naraz – <strong>len na tréningu</strong>.</p>
+<hr />
+<h2 id="3-slovník-štatistiky">3. Slovník štatistiky</h2>
+<h3 id="opis-dát">Opis dát</h3>
+<ul>
+<li><strong>Priemer (mean)</strong> – súčet / počet. Citlivý na extrémy.</li>
+<li><strong>Medián</strong> – prostredná hodnota po zoradení; polovica dát je menšia, polovica väčšia. Extrémy ho nepohnú (z hodnôt 1, 2, 3, 4, 1000 je medián 3, priemer 202).</li>
+<li><strong>Kvantil / percentil / kvartil</strong> – 90. percentil = hodnota, pod ktorou je 90 % dát. Kvartily: Q1 = 25. percentil, Q2 = medián, Q3 = 75. percentil. <strong>Decil</strong> = 10 % dát.</li>
+<li><strong>Smerodajná odchýlka (std)</strong> – typická vzdialenosť hodnôt od priemeru. <strong>Rozptyl</strong> = jej druhá mocnina.</li>
+<li><strong>Rozdelenie</strong> – ako sú hodnoty rozložené (ktoré sú časté, ktoré zriedkavé); vidno ho na <strong>histograme</strong>.</li>
+<li><strong>Normálne (Gaussovo) rozdelenie</strong> – symetrická „zvonová“ krivka; ~68 % hodnôt do 1 smerodajnej odchýlky od priemeru, ~95 % do 2, ~99,7 % do 3.</li>
+<li><strong>Šikmosť (skewness)</strong> – miera nesymetrie: 0 = symetrické, kladná = dlhý chvost doprava (kurz: 2,94, po logaritme 0,12).</li>
+<li><strong>Podiel = priemer stĺpca 0/1.</strong> Priemer stĺpca <code>won</code> je podiel výhier – najčastejší trik v projekte.</li>
+</ul>
+<h3 id="odľahlé-hodnoty-outliery">Odľahlé hodnoty (outliery)</h3>
+<ul>
+<li><strong>Outlier</strong> – hodnota výrazne iná ako ostatné. Môže to byť chyba, ale aj reálna zriedkavá udalosť.</li>
+<li><strong>Boxplot</strong> – krabica Q1–Q3, čiara = medián, fúzy do 1,5 × IQR, body za nimi = outliery.</li>
+<li><strong>IQR</strong> (medzikvartilové rozpätie) = Q3 − Q1. Pravidlo: outlier je pod Q1 − 1,5·IQR alebo nad Q3 + 1,5·IQR.</li>
+<li><strong>z-skóre</strong> = (hodnota − priemer) / smerodajná odchýlka; outlier pri |z| &gt; 3. Predpokladá približne normálne rozdelenie, pri zošikmených dátach je menej vhodné.</li>
+</ul>
+<h3 id="vzťahy-medzi-premennými">Vzťahy medzi premennými</h3>
+<ul>
+<li><strong>Korelácia (Pearsonova, r)</strong> – sila <strong>lineárneho</strong> vzťahu, od −1 do +1. Vzťah v tvare U môže mať r ≈ 0.</li>
+<li><strong>Súvis ≠ príčina</strong> – dve veci môžu ísť spolu kvôli tretej (<strong>mätúca premenná</strong>, confounder). Príklad v EDA: vonkajšie boxy „vyhrávajú menej“ aj preto, že sú hlavne vo veľkých dostihoch → index očistený o počet koní.</li>
+<li><strong>R² (koeficient determinácie)</strong> – podiel rozptylu premennej, ktorý vysvetlí regresia (0 = nič, 1 = všetko).</li>
+<li><strong>Multikolinearita</strong> – vstupné premenné sa dajú vypočítať jedna z druhej. Kazí výklad koeficientov lineárneho modelu, presnosti predikcie väčšinou nie.</li>
+<li><strong>VIF</strong> (variance inflation factor) = 1 / (1 − R²), kde R² je z regresie premennej na ostatné premenné. 1 = nezávislá, nad 5–10 = silná multikolinearita.</li>
+</ul>
+<h3 id="transformácie">Transformácie</h3>
+<ul>
+<li><strong>Logaritmus</strong> – mení podiely na rozdiely (zdvojnásobenie je vždy rovnako veľký krok); „stlačí“ dlhý chvost doprava. <code>log1p(x) = log(1 + x)</code> funguje aj pre nulu.</li>
+<li><strong>Štandardizácia (škálovanie)</strong> – z = (x − priemer) / odchýlka; každý stĺpec má potom priemer 0 a odchýlku 1.</li>
+</ul>
+<h3 id="pravdepodobnosť-a-neistota">Pravdepodobnosť a neistota</h3>
+<ul>
+<li><strong>Pravdepodobnosť</strong> – číslo od 0 do 1 (0 % – 100 %), ako často čakáme, že udalosť nastane.</li>
+<li><strong>Vzorka</strong> – časť dát. Výsledok na vzorke sa líši od výsledku na iných dátach → <strong>neistota</strong>.</li>
+<li><strong>Semienko náhody (random_state, seed)</strong> – pevný začiatok generátora náhodných čísel, aby sa výsledok dal zopakovať.</li>
+<li><strong>95 % interval spoľahlivosti</strong> – rozsah, v ktorom je skutočná hodnota s 95 % istotou. Pre podiel <em>p</em> z <em>n</em> pokusov: ± 1,96 · √(<em>p</em>(1 − <em>p</em>)/<em>n</em>). Čím viac dát, tým užší.</li>
+<li><strong>Bootstrap</strong> – odhad neistoty opakovaným náhodným výberom s opakovaním z vlastných dát (2 000-krát); 2,5. a 97,5. percentil výsledkov = 95 % interval. <strong>Párový</strong>: oba modely na tých istých výberoch, počíta sa rozdiel. <strong>Po dostihoch</strong>: vyberajú sa celé dostihy, lebo kone v dostihu nie sú nezávislé.</li>
+<li><strong>Štatisticky preukázateľný rozdiel</strong> – 95 % interval rozdielu neobsahuje 0, teda rozdiel pravdepodobne nie je len náhoda. Neznamená, že je rozdiel veľký.</li>
+<li><strong>Percentuálny bod (p. b.)</strong> – rozdiel dvoch percent: 26 % → 27,6 % = +1,6 p. b. (relatívne +6 %).</li>
+<li><strong>Vyhladenie (shrinkage)</strong> – pri malom počte pozorovaní posunúť odhad k priemeru: (výhry + K · priemer) / (štarty + K). Chráni pred „100 % z 1 štartu“.</li>
+<li><strong>Monte Carlo</strong> – odhad pravdepodobností veľkým počtom náhodných simulácií (apka: 1 000 alebo 20 000 dostihov).</li>
+</ul>
+<hr />
+<h2 id="4-slovník-strojového-učenia">4. Slovník strojového učenia</h2>
+<h3 id="základ">Základ</h3>
+<ul>
+<li><strong>Strojové učenie (ML)</strong> – počítač sa pravidlá nenaučí od nás, ale <strong>z príkladov</strong> (dát).</li>
+<li><strong>Učenie s učiteľom (supervised)</strong> – pri učení poznáme správne odpovede (umiestnenie).</li>
+<li><strong>Klasifikácia</strong> (výstup = trieda, tu 1 / 2 / 3 / 4+) vs. <strong>regresia</strong> (výstup = ľubovoľné číslo, napr. čas).</li>
+<li><strong>Pozorovanie</strong> – riadok (1 kôň v 1 dostihu). <strong>Features (X)</strong> – vstupné premenné. <strong>Target (y)</strong> – cieľová premenná.</li>
+<li><strong>Model</strong> – funkcia X → y (u nás X → 4 pravdepodobnosti), ktorej parametre sa nastavia učením.</li>
+</ul>
+<h3 id="dáta-pre-model">Dáta pre model</h3>
+<ul>
+<li><strong>Trénovacia množina</strong> – na nej sa model učí (1990–2014).</li>
+<li><strong>Validačná množina</strong> – podľa nej sa rozhoduje (algoritmus, hyperparametre, prístup k triedam) (2015–2017).</li>
+<li><strong>Testovacia množina</strong> – len na konečné vyhodnotenie; žiadne rozhodnutie podľa nej (2018–2021).</li>
+<li><strong>Delenie podľa času</strong> – učíme sa na minulosti, testujeme na budúcnosti, ako v reálnom použití.</li>
+<li><strong>Data leakage (únik dát)</strong> – model pri učení vidí informáciu, ktorú by v čase predpovede nemal → výsledky sú falošne dobré.</li>
+<li><strong>Data drift (posun v čase)</strong> – premenná zmení význam (Listed od 2019, iné meranie <code>last_3f_sec</code> do 1993).</li>
+<li><strong>Feature engineering</strong> – tvorba nových premenných z existujúcich dát (celý notebook 02).</li>
+<li><strong>Imputácia</strong> – doplnenie chýbajúcich hodnôt (tu mediánom z tréningu, <code>SimpleImputer</code>).</li>
+<li><strong>One-hot (dummy) kódovanie</strong> – kategória → stĺpce 0/1. <strong>Dummy pasca</strong>: všetky stĺpce kategórie dávajú súčet 1, preto sa jeden vynecháva (<code>drop_first=True</code>).</li>
+</ul>
+<h3 id="modely">Modely</h3>
+<ul>
+<li><strong>Logistická regresia</strong> – vážený súčet premenných → skóre pre každú triedu → <strong>softmax</strong> → pravdepodobnosti. Lineárna, rýchla, dobre kalibrovaná.</li>
+<li><strong>Softmax</strong> – P(<em>k</em>) = e^skóre_k / Σ e^skóre; z ľubovoľných čísel urobí kladné pravdepodobnosti so súčtom 1.</li>
+<li><strong>Rozhodovací strom</strong> – séria otázok áno/nie; v liste je podiel tried z tréningu.</li>
+<li><strong>Random Forest</strong> – veľa stromov na náhodných výberoch dát a premenných, výsledok = priemer.</li>
+<li><strong>Gradient boosting (HGB)</strong> – stromy sa pridávajú postupne, každý opravuje chyby doterajšieho modelu (smer, v ktorom klesá log loss = gradient). „Hist“ = hodnoty sa zoskupia do 255 košov → rýchle aj na milióny riadkov.</li>
+<li><strong>KNN</strong> – predpoveď podľa <em>k</em> najpodobnejších pozorovaní z tréningu.</li>
+<li><strong>Naive Bayes</strong> – predpokladá nezávislosť premenných pri danej triede; pri závislých premenných zlé pravdepodobnosti.</li>
+<li><strong>Parameter vs. hyperparameter</strong> – parametre sa model naučí sám (koeficienty, otázky v strome); hyperparametre nastavujeme my (C, learning_rate, max_leaf_nodes).</li>
+<li><strong>Regularizácia</strong> – trest za zložitosť (veľké koeficienty) proti preučeniu. V LR ju riadi <code>C</code> (menšie C = silnejší trest).</li>
+<li><strong>Preučenie (overfitting)</strong> – model sa naučí aj náhodný šum tréningu; na nových dátach je horší. <strong>Podučenie (underfitting)</strong> – model je príliš jednoduchý a nezachytí ani skutočné vzťahy.</li>
+<li><strong>Learning rate</strong> – ako veľkým krokom každý nový strom opravuje chybu (menší = pomalšie, ale presnejšie).</li>
+<li><strong>Early stopping</strong> – zastaví pridávanie stromov, keď sa výsledok na odloženej časti dát prestane zlepšovať.</li>
+</ul>
+<h3 id="ladenie">Ladenie</h3>
+<ul>
+<li><strong>Grid search</strong> – vyskúšanie všetkých kombinácií hyperparametrov z mriežky.</li>
+<li><strong>Krížová validácia (cross-validation)</strong> – dáta sa rozdelia na k častí, model sa k-krát učí na k − 1 a hodnotí na zvyšnej. Nerešpektuje časové poradie (učí sa aj na rokoch po hodnotenej časti), preto sa na časové dáta nehodí.</li>
+<li><strong>PredefinedSplit</strong> – vlastné, pevné rozdelenie na tréning (−1) a validáciu (0) pre GridSearchCV.</li>
+</ul>
+<h3 id="hodnotenie">Hodnotenie</h3>
+<ul>
+<li><strong>Baseline</strong> – jednoduchý referenčný model, ktorý musí skutočný model prekonať („vždy 4.+“, „1/počet koní“, náhoda).</li>
+<li><strong>Accuracy</strong> – podiel správnych odpovedí. Pri nevyvážených triedach klame.</li>
+<li><strong>Precision</strong> – z označených za víťaza, koľkí naozaj vyhrali. <strong>Recall</strong> – z víťazov, koľkých model označil.</li>
+<li><strong>F1</strong> – harmonický priemer precision a recall. <strong>F1 macro</strong> – priemer F1 cez triedy (každá trieda rovnako).</li>
+<li><strong>Konfúzna matica</strong> – tabuľka skutočná trieda × predpovedaná trieda; pri <code>normalize="true"</code> je na diagonále recall.</li>
+<li><strong>Log loss</strong> – priemer −log(pravdepodobnosť, ktorú model dal tomu, čo naozaj nastalo). Menej = lepšie. Trestá sebaisté omyly.</li>
+<li><strong>Kalibrácia</strong> – či predpovedané pravdepodobnosti sedia so skutočnými podielmi (z koní s 20 % vyhrá ~20 %).</li>
+<li><strong>% trafených víťazov</strong> – v koľkých dostihoch vyhral kôň s najvyššou P(1.).</li>
+<li><strong>Top 3 prekryv</strong> – koľko z 3 koní, ktoré model postaví na prvé 3 miesta, naozaj skončilo v top 3.</li>
+</ul>
+<h3 id="nevyvážené-triedy">Nevyvážené triedy</h3>
+<ul>
+<li><strong>Nevyvážené triedy</strong> – jedna trieda výrazne prevláda (78 % „4.+“).</li>
+<li><strong>class_weight="balanced"</strong> – chyby na zriedkavých triedach sa pri učení násobia väčšou váhou.</li>
+<li><strong>Pravidlo C</strong> – v každom dostihu zoradiť kone podľa P(1.): prvý = 1., druhý = 2., tretí = 3., ostatní = 4.+.</li>
+<li><strong>Normalizácia v dostihu (Sinkhorn)</strong> – striedavé delenie riadkov a stĺpcov, kým každý kôň má súčet 1 a v dostihu je súčet P(1.) = P(2.) = P(3.) = 1.</li>
+</ul>
+<h3 id="výklad-modelu">Výklad modelu</h3>
+<ul>
+<li><strong>Permutation importance</strong> – o koľko sa zhorší log loss, keď hodnoty premennej náhodne zamiešame medzi koňmi.</li>
+<li><strong>Rodiny premenných</strong> – skupiny stĺpcov s tou istou informáciou (<code>h_win_rate</code>, <code>_rank</code>, <code>_diff</code>); miešajú sa naraz, inak by si model informáciu „dotiahol“ z iného člena rodiny.</li>
+</ul>
+<hr />
+<h2 id="5-prečo-sme-to-robili-takto-kľúčové-rozhodnutia">5. Prečo sme to robili takto (kľúčové rozhodnutia)</h2>
+<p><strong>Prečo 4 triedy a nie predpoveď presného umiestnenia (1 – 18)?</strong> Pre zadné miesta je málo dát a nikoho nezaujíma rozdiel medzi 11. a 12. miestom; zaujíma nás víťaz a top 3. Štyri triedy s pravdepodobnosťami dávajú šance, ktoré sa dajú vyhodnotiť (log loss, kalibrácia) aj použiť (apka). <em>(02, krok 3)</em></p>
+<p><strong>Prečo nedelíme dáta náhodne (<code>train_test_split</code>)?</strong> (1) Model by sa učil aj na budúcich rokoch a testoval na minulých – to v reálnom živote nejde. (2) Kone z toho istého dostihu by skončili v tréningu aj v teste. <em>(03, časť 2)</em></p>
+<p><strong>Prečo validácia aj test, nestačí jedno?</strong> Ak podľa množiny vyberáme (algoritmus, hyperparametre), výsledok na nej je mierne optimistický – vybrali sme to, čo na nej náhodou vyšlo najlepšie. Test, podľa ktorého sme nič nevyberali, dá poctivý odhad. <em>(03, úvod)</em></p>
+<p><strong>Prečo nestačí accuracy?</strong> „Vždy 4. a horší“ má accuracy 78 % a nevie nič. Pri nevyvážených triedach treba log loss, % víťazov, F1. <em>(01, bod 3)</em></p>
+<p><strong>Prečo je hlavná metrika log loss?</strong> Hodnotí pravdepodobnosti, nie len jeden tip; trestá sebaisté omyly; dá sa porovnať s baseline. Model je určený na šance (aj v apke), takže kvalita čísel je dôležitejšia ako jeden tip. <em>(03, časť 3)</em></p>
+<p><strong>Prečo nemažeme outliery?</strong> Väčšina mala reálne vysvetlenie (outsider s kurzom 300, kôň, ktorý dokráčal do cieľa). Mazanie riadkov by navyše „rozbilo“ dostihy. Zošikmené premenné logaritmujeme; skutočnú chybu (<code>last_3f_sec</code> 1986–1993) označíme ako chýbajúcu. <em>(01, bod 5)</em></p>
+<p><strong>Prečo logaritmus kurzu a prémií?</strong> Silne zošikmené rozdelenie; dôležitý je pomer (2 vs. 4), nie absolútny rozdiel (200 vs. 400). <em>(01, bod 6)</em></p>
+<p><strong>Prečo <code>shift(1)</code> a „súčet mínus aktuálny dostih“?</strong> Aby každá premenná obsahovala len výsledky <strong>pred</strong> dostihom (žiadny únik dát). Overené na Special Week. <em>(02, krok 4)</em></p>
+<p><strong>Prečo vyhladená úspešnosť a prečo priemer z rokov 1986–1989?</strong> Kôň s 1 štartom a 1 výhrou nemá 100 % šancu. Priemer z 1986–1989 je pred všetkými hodnotenými dostihmi – hlavnému modelu by stačil aj priemer z tréningu, ale „stroj času“ hodnotí roky 1991–1993. K = 3 a K = 20 sú zvolené ručne. <em>(02, krok 4)</em></p>
+<p><strong>Prečo džokej a tréner za 365 dní, nie za celú kariéru?</strong> Súčty za kariéru s rokmi stále rastú, v teste by boli mimo rozsahu tréningu (posun v čase). Za rok majú rovnaký význam v každom roku a zachytia aj aktuálnu formu. Okno končí pred dňom dostihu. <em>(02, krok 5)</em></p>
+<p><strong>Prečo kurzy nie sú vstupom hlavného modelu?</strong> Chceme vedieť, koľko sa dá predpovedať z histórie, bez „opisovania“ od stávkarov. Kurzy slúžia ako benchmark a v časti 9 ako doplnkový model. Kurzy v dátach sú navyše konečné (po uzavretí stávok). <em>(03, časť 1 a 9)</em></p>
+<p><strong>Prečo gradient boosting? A prečo aj logistická regresia?</strong> HGB mal najlepší log loss, bol rýchly a na celom tréningu je štatisticky lepší ako LR (+1,5 p. b. víťazov na validácii, +1,6 na teste). LR je jednoduchý lineárny referenčný model – rozdiel ukazuje, koľko pridávajú nelineárne vzťahy. <em>(03, časti 4, 6, 7)</em></p>
+<p><strong>Prečo ladenie hyperparametrov skoro nič neprinieslo – je to problém?</strong> Nie, aj to je výsledok: celý grid sa líšil o ~0,35 % log loss. Výsledok stojí na premenných a množstve dát; predvolené nastavenia moderných algoritmov sú dobré. <em>(03, časť 5)</em></p>
+<p><strong>Prečo nie <code>class_weight="balanced"</code>?</strong> Poradie koní nezlepšil (víťazi 27,6 % → 26,7 %), len posunul hranicu, kedy model povie „1. miesto“. Lepšie je využiť štruktúru dostihu – pravidlo C. <em>(03, časť 6)</em></p>
+<p><strong>Prečo normalizácia v dostihu?</strong> Súčet P(1.) v dostihu bol od 0,74 do 1,32, hoci víťaz je vždy jeden. Normalizácia zlepšila log loss na validácii z 0,6471 na 0,6444 – viac než celé ladenie. <em>(03, časť 6)</em></p>
+<p><strong>Prečo bootstrap po dostihoch, a nie obyčajný interval?</strong> Kone v dostihu nie sú nezávislé a pri porovnaní dvoch modelov na tých istých dostihoch nás zaujíma rozdiel – párový bootstrap po dostihoch rešpektuje oboje. <em>(03, časť 3)</em></p>
+<p><strong>Prečo je log loss na teste horší ako na validácii, ak to nie je preučenie?</strong> V teste je v dostihoch menej koní (13,9 vs. 14,4) → triedy 1.–3. tvoria väčší podiel a predpovedať je ťažšie. Baseline sa zhoršil rovnako; relatívne zlepšenie oproti baseline je v oboch obdobiach takmer rovnaké (12,2 % vs. 12,3 %). <em>(03, časť 7)</em></p>
+<p><strong>Prečo je trh lepší?</strong> Hypotéza (nemerané): trh pozná tréningy, paddock, rodokmeň, správy zo stajne – informácie, ktoré v dátach nie sú. História koňa však k trhu pridáva malú, štatisticky preukázateľnú informáciu. <em>(03, časť 9)</em></p>
+<p><strong>Prečo nevadí multikolinearita (VIF až 30)?</strong> Kazí výklad koeficientov, nie presnosť predpovede. Koeficienty LR preto nevykladáme a dôležitosť meriame po rodinách premenných. <em>(01, bod 8; 03, časti 2 a 10)</em></p>
+<p><strong>Prečo je finálny model naučený na 1990–2017?</strong> Keď už validáciu na rozhodovanie nepotrebujeme, je škoda nevyužiť 3 najnovšie roky – sú najbližšie testu. <em>(03, časť 7)</em></p>
+<hr />
+<h2 id="6-hlavné-čísla-a-ako-ich-čítať">6. Hlavné čísla a ako ich čítať</h2>
+<table>
+<thead>
+<tr class="header">
+<th>číslo</th>
+<th>čo znamená</th>
+<th>s čím ho porovnať</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 566 522 štartov, 69 stĺpcov</td>
+<td>dáta po vyčistení (notebook 02)</td>
+<td>–</td>
+</tr>
+<tr class="even">
+<td>67 premenných</td>
+<td>vstup modelu po one-hot kódovaní</td>
+<td>–</td>
+</tr>
+<tr class="odd">
+<td>1 113 800 / 144 156 / 166 526</td>
+<td>štarty v tréningu / validácii / teste</td>
+<td>78 % / 10 % / 12 %</td>
+</tr>
+<tr class="even">
+<td>learning_rate 0,05, 15 listov</td>
+<td>najlepšie hyperparametre HGB (GridSearch)</td>
+<td>predvolené 0,1 a 31 sú horšie len o 0,0012</td>
+</tr>
+<tr class="odd">
+<td>543 kôl × 4 = 2 172 stromov</td>
+<td>veľkosť finálneho HGB (early stopping)</td>
+<td>max. 1 000 kôl</td>
+</tr>
+<tr class="even">
+<td><strong>log loss 0,660</strong></td>
+<td>HGB na teste (menej = lepšie)</td>
+<td>baseline 1/n 0,751 → <strong>o 12,2 % lepší</strong>; LR 0,669</td>
+</tr>
+<tr class="odd">
+<td><strong>27,6 % ± 0,8</strong></td>
+<td>HGB trafí víťaza</td>
+<td>náhoda 7,6 %, LR 26,0 %, <strong>trh 32,3 %</strong></td>
+</tr>
+<tr class="even">
+<td>HGB − LR: +1,6 p. b. [+1,0; +2,2]</td>
+<td>rozdiel v % víťazov, 95 % interval</td>
+<td>interval neobsahuje 0 → preukázateľne lepší</td>
+</tr>
+<tr class="odd">
+<td>1,45 z 3</td>
+<td>top 3 prekryv</td>
+<td>náhoda 0,68, trh 1,58</td>
+</tr>
+<tr class="even">
+<td>F1 macro 0,356</td>
+<td>klasifikácia pravidlom C</td>
+<td>„vždy 4.+“ 0,22; náhodné poradie 0,25 (validácia)</td>
+</tr>
+<tr class="odd">
+<td>accuracy 0,714</td>
+<td>pravidlo C</td>
+<td>„vždy 4.+“ 0,785 – nižšia accuracy je tu v poriadku</td>
+</tr>
+<tr class="even">
+<td>kalibrácia do 2 p. b.</td>
+<td>šanca na top 3 sedí so skutočnosťou</td>
+<td>šanca na výhru sedí do 30 %, nad tým ju model mierne podceňuje</td>
+</tr>
+<tr class="odd">
+<td>0,2046 / 0,2179 / 0,2042</td>
+<td>log loss šance na výhru: trh / náš model / náš model + kurzy</td>
+<td>model + kurzy je lepší ako trh, interval nad 0</td>
+</tr>
+<tr class="even">
+<td>ROI −23,8 %</td>
+<td>stávka 100 ¥ na tip modelu v každom dostihu</td>
+<td>favorit −22,4 %; JRA si berie 20 %</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-otázky-na-obhajobu-s-odpoveďami">7. Otázky na obhajobu (s odpoveďami)</h2>
+<p>Skús najprv odpovedať sám, až potom si prečítaj odpoveď.</p>
+<p><strong>1. Vysvetli jednoducho, ako funguje gradient boosting.</strong></p>
+<blockquote>
+<p>Začne jednoduchým odhadom (podiel tried) a postupne pridáva malé rozhodovacie stromy. Každý nový strom sa učí opraviť chyby doterajšieho modelu – presnejšie, posunúť predpovede smerom, v ktorom najrýchlejšie klesá log loss (gradient). Príspevok stromu sa zmenší vynásobením learning rate (0,05). Pri 4 triedach pribudnú v každom kole 4 stromy. Early stopping zastaví učenie, keď sa výsledok na odložených 10 % tréningu 10 kôl nezlepší (u nás po 543 kolách).</p>
+</blockquote>
+<p><strong>2. Čím sa líši od Random Forest?</strong></p>
+<blockquote>
+<p>Random Forest stavia stromy nezávisle na náhodných výberoch dát a spriemeruje ich. Boosting ich stavia postupne a každý nadväzuje na chyby predchádzajúcich.</p>
+</blockquote>
+<p><strong>3. Čo je log loss a prečo ho používate?</strong></p>
+<blockquote>
+<p>Priemer −log pravdepodobnosti, ktorú model dal skutočnému výsledku. Hodnotí kvalitu pravdepodobností, nie len jeden tip, a tvrdo trestá sebaisté omyly. Náš 0,660 je o 12,2 % lepší ako baseline, ktorý pozná len počet koní (0,751).</p>
+</blockquote>
+<p><strong>4. Čo je data leakage a kde ste mu predchádzali?</strong></p>
+<blockquote>
+<p>Únik informácie, ktorú by model v čase predpovede nemal. Predchádzali sme mu na troch miestach: premenné len z minulých dostihov (<code>shift</code>, okno 365 dní končiace pred dňom dostihu), delenie dát podľa času a <code>fit</code> imputera, scalera aj modelu len na trénovacích dátach.</p>
+</blockquote>
+<p><strong>5. Aký je rozdiel medzi validačnou a testovacou množinou?</strong></p>
+<blockquote>
+<p>Podľa validačnej sme sa rozhodovali (algoritmus, hyperparametre, pravidlo C, normalizácia). Testovaciu sme použili len na konečné vyhodnotenie – podľa nej sme nič nemenili, preto je odhad poctivý.</p>
+</blockquote>
+<p><strong>6. Prečo škálujete dáta a prečo <code>fit</code> len na tréningu?</strong></p>
+<blockquote>
+<p>LR (regularizácia) a KNN (vzdialenosti) sú citlivé na jednotky premenných. Priemer a odchýlku berieme len z tréningu, aby do učenia nepresiakla informácia z validácie alebo testu.</p>
+</blockquote>
+<p><strong>7. Čo je one-hot kódovanie a dummy pasca?</strong></p>
+<blockquote>
+<p>Kategória sa prevedie na stĺpce 0/1 (jeden na hodnotu). Ak by sme nechali všetky, ich súčet je vždy 1 – dokonalá multikolinearita; preto jeden vynecháme (<code>drop_first=True</code>).</p>
+</blockquote>
+<p><strong>8. Čo je regularizácia a čo znamená parameter C?</strong></p>
+<blockquote>
+<p>Trest za veľké koeficienty, ktorý bráni preučeniu. Menšie C = silnejší trest = jednoduchší model. U nás sa hodnoty C líšili o menej ako 0,0002 v log loss – pri stovkách tisíc riadkov regularizácia skoro nič nemení.</p>
+</blockquote>
+<p><strong>9. Čo robí GridSearchCV a prečo <code>PredefinedSplit</code>?</strong></p>
+<blockquote>
+<p>Vyskúša všetky kombinácie hyperparametrov a vyberie najlepšiu podľa metriky (log loss). Obyčajná krížová validácia nerešpektuje čas – v tréningu by boli aj roky po hodnotenej časti, teda model by sa učil na budúcnosti; <code>PredefinedSplit</code> určí pevné časové delenie tréning 1990–2014 → validácia 2015–2017.</p>
+</blockquote>
+<p><strong>10. Vysvetli precision a recall na víťazoch.</strong></p>
+<blockquote>
+<p>Recall: z koní, ktoré naozaj vyhrali, koľkých model označil za víťaza. Precision: z koní, ktoré model označil za víťaza, koľkí naozaj vyhrali. Pri pravidle C sú obe 28 %, lebo model označí v každom dostihu presne jedného víťaza.</p>
+</blockquote>
+<p><strong>11. Prečo je accuracy s pravidlom C (71 %) nižšia ako „vždy 4.+“ (78,5 %), a predsa je model lepší?</strong></p>
+<blockquote>
+<p>„Vždy 4.+“ nikdy nepredpovie 1., 2. ani 3. miesto – je bezcenný (F1 macro 0,22). Pravidlo C v každom dostihu povie 1., 2. a 3. miesto, niekedy sa pomýli, preto accuracy klesne, ale F1 macro stúpne na 0,356 a víťaza trafí 3,7× častejšie ako náhoda.</p>
+</blockquote>
+<p><strong>12. Čo je kalibrácia a je váš model kalibrovaný?</strong></p>
+<blockquote>
+<p>Či predpovedané šance sedia so skutočnosťou. Šanca na top 3 sedí do 2 p. b. v celom rozsahu, šanca na výhru do 30 %; nad 30 % ju model mierne podceňuje (34 % predpovedané vs. 37 % skutočné).</p>
+</blockquote>
+<p><strong>13. Čo je bootstrap a prečo párový a po dostihoch?</strong></p>
+<blockquote>
+<p>Opakovaný náhodný výber s opakovaním z vlastných dát, z ktorého vidno, ako by výsledok kolísal. Po dostihoch, lebo kone v dostihu nie sú nezávislé; párový, lebo oba modely hodnotíme na tých istých dostihoch, čím sa odfiltruje rôzna obťažnosť dostihov.</p>
+</blockquote>
+<p><strong>14. Čo je permutation importance a prečo je „úspešnosť koňa“ tak nízko?</strong></p>
+<blockquote>
+<p>Zhoršenie log loss po náhodnom zamiešaní premennej. Úspešnosť koňa je nízko, lebo jej informáciu čiastočne nesú aj iné rodiny (forma, peniaze) a lebo s výhrou súvisí slabšie, než by sme čakali – úspešné kone bežia vo vyšších triedach proti silnejším súperom.</p>
+</blockquote>
+<p><strong>15. Čo je VIF a čo ste s ním robili?</strong></p>
+<blockquote>
+<p>1 / (1 − R²) z regresie premennej na ostatné. Ukázal multikolinearitu (horse_no a bracket, rodiny <code>_rank</code> / <code>_diff</code>). Kvôli VIF sme premenné nevyhadzovali – nevadí predikcii; koeficienty LR nevykladáme a dôležitosť meriame po rodinách.</p>
+</blockquote>
+<p><strong>16. Ako ste identifikovali outliery a čo ste s nimi spravili?</strong></p>
+<blockquote>
+<p>Boxploty, IQR (1,5 × IQR) a z-skóre (|z| &gt; 3). Väčšinou išlo o reálne udalosti, preto sme ich nechali a zošikmené premenné logaritmovali. Jediná skutočná chyba – iné meranie <code>last_3f_sec</code> v rokoch 1986–1993 – sa označila ako chýbajúca.</p>
+</blockquote>
+<p><strong>17. Ako ste riešili chýbajúce hodnoty?</strong></p>
+<blockquote>
+<p>Podľa významu: neštartujúce kone vyhodené, chýbajúca prémia = 0, chýbajúci grade = „none“, chýbajúca história debutanta → medián z tréningu (<code>SimpleImputer</code>).</p>
+</blockquote>
+<p><strong>18. Čo je softmax?</strong></p>
+<blockquote>
+<p>Funkcia, ktorá z 4 ľubovoľných skóre urobí 4 kladné pravdepodobnosti so súčtom 1: e^skóre / súčet e^skóre. Používa ju multinomická logistická regresia (aj v apke v JavaScripte).</p>
+</blockquote>
+<p><strong>19. Prečo Naive Bayes zlyhal (log loss 6,5)?</strong></p>
+<blockquote>
+<p>Predpokladá nezávislosť premenných pri danej triede a normálne rozdelenie – naše premenné sú silne závislé (rodiny) a one-hot stĺpce normálne nie sú. Kone zoradí slušne (víťaz 24,8 %), ale čísla pravdepodobností nesedia.</p>
+</blockquote>
+<p><strong>20. Dá sa s modelom zarobiť na stávkach?</strong></p>
+<blockquote>
+<p>Nie: stávka na tip modelu má ROI −23,8 % (favorit −22,4 %). JRA si berie 20 % a model sám je horší ako trh. Model s kurzami je síce mierne lepší ako trh, ale rozdiel je veľmi malý, jeho ROI sme nemerali a kurzy v dátach sú konečné (po uzavretí stávok) – takto by sa reálne staviť ani nedalo.</p>
+</blockquote>
+<p><strong>21. Čo by ste zlepšili?</strong></p>
+<blockquote>
+<p>Rodokmeň a trieda dostihu (povýšenie / zostup) ako premenné; ladenie na viacerých časových rezoch a na celom tréningu; modely, ktoré priamo radia kone v dostihu (ranking); rekalibrácia šance na výhru nad 30 %; nechať HGB pracovať s chýbajúcimi hodnotami priamo.</p>
+</blockquote>
+<p><strong>22. Čo je v projekte nové oproti cvičeniam?</strong> (zadanie to hodnotí)</p>
+<blockquote>
+<p>Časové delenie s <code>PredefinedSplit</code>, HistGradientBoosting s early stopping, kĺzavé okná v čase (<code>rolling("365D")</code>), vyhladenie úspešností, porovnanie so súpermi v dostihu, Sinkhornova normalizácia, párový bootstrap po dostihoch, kalibrácia, permutation importance po rodinách, porovnanie so stávkovým trhom, VIF počítaný podľa definície a apka s modelom prepísaným do JavaScriptu (Monte Carlo simulácia).</p>
+</blockquote>
+<hr />
+<h2 id="8-keď-niečo-nefunguje">8. Keď niečo nefunguje</h2>
+<table>
+<thead>
+<tr class="header">
+<th>chyba / situácia</th>
+<th>príčina a riešenie</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>FileNotFoundError: data_en/…</code></td>
+<td>notebook beží v priečinku <code>notebooky/</code> – priečinok <code>data_en/</code> musí byť tam (README, krok 3)</td>
+</tr>
+<tr class="even">
+<td><code>FileNotFoundError: jra_features.pkl</code></td>
+<td>najprv treba spustiť notebook 02 (uloží súbor do <code>notebooky/</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>NameError: name 'df' is not defined</code></td>
+<td>bunky treba spúšťať od začiatku v poradí (v Jupyteri „Run All“)</td>
+</tr>
+<tr class="even">
+<td>iné čísla v posledných desatinných miestach</td>
+<td>iné verzie knižníc – pozri <code>requirements.txt</code></td>
+</tr>
+<tr class="odd">
+<td>v časti 5 notebooku 03 iná vzorka</td>
+<td>generátor <code>rng</code> z časti 4 pokračuje ďalej – treba spustiť aj časť 4</td>
+</tr>
+<tr class="even">
+<td>spadnutý kernel, <code>MemoryError</code></td>
+<td>málo pamäte (treba ~8 GB) – zavri iné programy; apku nespúšťaj súčasne s notebookom 03</td>
+</tr>
+<tr class="odd">
+<td>žlté varovania (<code>FutureWarning</code>, <code>UserWarning</code>)</td>
+<td>nie sú chyby, výpočet prebehol</td>
+</tr>
+<tr class="even">
+<td>notebook 03 beží dlho</td>
+<td>normálne ~30 min (2 jadrá); najdlhšie trvá GridSearch a učenie na celom tréningu</td>
+</tr>
+</tbody>
+</table>
+
+</body></html>
